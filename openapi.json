@@ -422,7 +422,7 @@
                 "description": "Comma-separated requested providers whose data is temporarily unavailable, so the stream has no rows for them. Sent only when `providers` is set and at least one of them is unavailable.",
                 "schema": {
                   "type": "string",
-                  "example": "csgoempire,gameboost"
+                  "example": "csgoempire,skinland"
                 }
               },
               "X-RateLimit-Limit": {
@@ -2033,7 +2033,7 @@
                 "description": "Comma-separated requested providers whose data is temporarily unavailable, so the stream has no rows for them. Sent only when `providers` is set and at least one of them is unavailable.",
                 "schema": {
                   "type": "string",
-                  "example": "csgoempire,gameboost"
+                  "example": "csgoempire,skinland"
                 }
               },
               "X-RateLimit-Limit": {
@@ -9697,7 +9697,6 @@
           "dmarket",
           "dupefi",
           "ecosteam",
-          "gameboost",
           "haloskins",
           "itradegg",
           "lisskins",
