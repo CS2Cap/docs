@@ -615,7 +615,7 @@
           "Prices"
         ],
         "summary": "Get Price History",
-        "description": "Return historical price snapshots.\n\nParameters:\n- Filters: `item_id`, `market_hash_name`, `phase`, `provider` (singular string key).\n- Time window: `start`, `end` (ISO 8601). If `start` is omitted, the\n  endpoint defaults to the last 14 days of raw history.\n- `currency`: Quote currency (default `USD`).\n- `limit`: Items per page.\n- `cursor`: Opaque cursor from `next_cursor` for the next page.\n\nResponse:\n- `items`: Historical snapshots ordered newest first.\n  A snapshot is recorded only when the price or quantity changes, so each one applies\n  until the next. No snapshot is recorded when the last listing is removed; use\n  `/v1/prices` to check whether the item still has one.\n- `meta`: Applied filters and time window.\n- `pagination`: Standardized pagination footer with cursor state.\n\nRequirements:\n- Valid API key with access to `/v1/prices/history`.\n- `start`/`end` must be valid ISO 8601 timestamps.\n- Requested time range must be within the endpoint retention window.\n- `limit` is capped by your tier.",
+        "description": "Return historical price snapshots.\n\nParameters:\n- Filters: `item_id`, `market_hash_name`, `phase`, `provider` (singular string key).\n- Time window: `start`, `end` (ISO 8601). If `start` is omitted, the\n  endpoint defaults to the last 14 days of raw history.\n- `currency`: Quote currency (default `USD`).\n- `limit`: Items per page.\n- `cursor`: Opaque cursor from `next_cursor` for the next page.\n\nResponse:\n- `items`: Historical snapshots ordered newest first.\n  A snapshot is recorded only when the price or quantity changes, so each one applies\n  until the next one or until its `delisted_at`, whichever is earlier. `delisted_at` is\n  recorded since December 2026; most earlier removals are not known.\n- `meta`: Applied filters and time window.\n- `pagination`: Standardized pagination footer with cursor state.\n\nRequirements:\n- Valid API key with access to `/v1/prices/history`.\n- `start`/`end` must be valid ISO 8601 timestamps.\n- Requested time range must be within the endpoint retention window.\n- `limit` is capped by your tier.",
         "operationId": "getPriceHistory",
         "security": [
           {
@@ -820,7 +820,8 @@
                       "provider": "skinport",
                       "price": 2490,
                       "currency": "USD",
-                      "quantity": 37
+                      "quantity": 37,
+                      "delisted_at": "2026-01-20T18:40:00Z"
                     }
                   ],
                   "pagination": {
@@ -14768,6 +14769,19 @@
             "type": "integer",
             "title": "Quantity",
             "description": "Number of listings available at this observation."
+          },
+          "delisted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delisted At",
+            "description": "ISO 8601 UTC time the provider's last listing was removed, ending this snapshot. Null when the item stayed listed until the next snapshot, is still listed, or the removal was not recorded (most removals before December 2026)."
           }
         },
         "type": "object",

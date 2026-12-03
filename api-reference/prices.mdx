@@ -731,7 +731,8 @@ Abbreviated response (ellipsis placeholders are not JSON):
       "time": "2026-03-19T23:55:00Z",
       "price": 147150,
       "currency": "USD",
-      "quantity": 169
+      "quantity": 169,
+      "delisted_at": null
     },
     {
       "item_id": 16828,
@@ -741,7 +742,8 @@ Abbreviated response (ellipsis placeholders are not JSON):
       "time": "2026-03-19T23:50:00Z",
       "price": 143200,
       "currency": "USD",
-      "quantity": 668
+      "quantity": 668,
+      "delisted_at": null
     }
   ],
   "pagination": {...}
@@ -782,8 +784,14 @@ Abbreviated response (ellipsis placeholders are not JSON):
   Listing count observed at this timestamp.
 </ResponseField>
 
+<ResponseField name="delisted_at" type="string">
+  ISO 8601 UTC time the provider's last listing was removed, ending this record. `null` if the item stayed listed until the next record, is still listed, or the removal was not recorded.
+</ResponseField>
+
 <Note>
-  A record is written only when the price or quantity changes, so a day without records does not mean the item was unavailable: carry the latest record forward until the next one. No record is written when the last listing is removed from the marketplace, so history alone cannot tell an unchanged listing from a removed one. Use `GET /prices` to check whether the item currently has a listing. Carrying a record forward starts from the last record before your window, so request an earlier `start` if you need the opening value.
+  A record is written only when the price or quantity changes, so a day without records does not mean the item was unavailable. Carry each record forward until its `delisted_at`, or until the next record if `delisted_at` is `null`. From `delisted_at` to the next record the item had no listing on that marketplace. Carrying a record forward starts from the last record before your window, so request an earlier `start` if you need the opening value.
+
+  Removals are recorded since December 2026. Most earlier ones are not known, so do not carry an older record forward indefinitely when `delisted_at` is `null`: use `GET /prices` to check whether the item currently has a listing. With a `start` more than 35 days ago, records are hourly or daily, and `delisted_at` refers to the last change in that hour or day.
 </Note>
 
 <Note>

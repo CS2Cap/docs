@@ -5,6 +5,16 @@ description: "Public-facing API, documentation, and platform changes to CS2Cap t
 
 This changelog tracks public API, documentation, and platform changes that affect integrators. You will find new endpoints, breaking changes, deprecations, and improvements here as they ship. Non-breaking internal changes and infrastructure updates are not listed.
 
+## 2026-12 — Removed listings in price history
+
+Items from `GET /v1/prices/history` include `delisted_at`: the time the provider's last listing was removed, ending that record. It is `null` when the item stayed listed until the next record, is still listed, or the removal was not recorded.
+
+- Carry a record forward to its `delisted_at`, or to the next record when it is `null`. Earlier documentation said to always carry it forward to the next record, which fills periods when the item had no listing.
+- Removals are recorded since December 2026. Most earlier ones are not known.
+- `GET /v1/bids/history` does not report removed bids.
+
+This is additive. No existing fields changed.
+
 ## 2026-10 — Full game catalog
 
 `GET /v1/items` keeps returning tradable items by default. Set `only_tradable=false` to include every game item. `GET /v1/items/{item_id}` resolves either kind.
