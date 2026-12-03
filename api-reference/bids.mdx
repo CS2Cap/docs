@@ -600,5 +600,9 @@ Abbreviated response (ellipsis placeholders are not JSON):
 </ResponseField>
 
 <Note>
+  A record is written only when the bid price or number of bids changes, so a day without records does not mean the item was unavailable: carry the latest record forward until the next one. No record is written when the last bid is removed from the marketplace, so history alone cannot tell an unchanged bid from a removed one. Use `GET /bids` to check whether the item currently has a bid. Carrying a record forward starts from the last record before your window, so request an earlier `start` if you need the opening value.
+</Note>
+
+<Note>
   `pagination.total` is always `-1` on this endpoint. Use `has_next` and `next_cursor` to paginate.
 </Note>
