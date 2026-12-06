@@ -1,15 +1,16 @@
 ---
 title: "Bids API: Buy Orders Across CS2 Marketplaces"
 description: "Query the highest active buy orders across CS2 marketplaces, stream the full live bids catalog as NDJSON, batch-lookup up to 100 items at once, or page through raw buy-order history."
+icon: "arrow-up"
 ---
 
-The Bids API exposes the highest active buy orders placed across CS2 marketplaces. Use it to see where demand is strongest for an item, identify arbitrage opportunities between ask and bid prices, or track buy-order depth over time. You can query individual items, batch up to 100 at once, or stream the entire live bids catalog as NDJSON, or page through historical buy-order records.
+Query the highest active buy orders across [CS2 marketplaces](/reference/providers#buy-order-enabled-providers) to measure buyer demand, compare ask vs. bid [arbitrage](/api-reference/market-analytics#get-/market/arbitrage), or page through buy-order history. Supports single-item lookups, 100-item batches, and full-catalog NDJSON streams.
 
 ---
 
 ## GET /bids — List bids
 
-Returns the current highest buy order across buy-order-enabled providers. You can filter by item, phase, provider, and currency. Valid filters with no current matches return `200` with an empty `items` array; `503` indicates the data source is temporarily unavailable.
+Returns the current highest buy order across buy-order-enabled providers. You can filter by item, phase, provider, and currency. Valid filters with no current matches return `200` with an empty `items` array; `503` indicates the data source is temporarily unavailable (see [Error Codes](/reference/error-codes)).
 
 **Tiers:** Starter, Pro, Quant
 
@@ -59,7 +60,7 @@ console.log(response);
 ### Parameters
 
 <ParamField query="item_id" type="integer">
-  Filter by item ID. Takes precedence over `market_hash_name` and `phase` when provided.
+  Filter by [item ID](/api-reference/catalog#get-/items-—-list-items). Takes precedence over `market_hash_name` and `phase` when provided.
 </ParamField>
 
 <ParamField query="market_hash_name" type="string">
@@ -155,7 +156,7 @@ Abbreviated response (ellipsis placeholders are not JSON):
 </ResponseField>
 
 <ResponseField name="highest_bid" type="integer">
-  Current best bid price in minor units of the response currency. For example, `3923` with `currency=EUR` = €39.23.
+  Current best bid price in [minor units](/core-concepts#prices-use-minor-units) of the response currency. For example, `3923` with `currency=EUR` = €39.23.
 </ResponseField>
 
 <ResponseField name="highest_bid_decimal" type="string">
@@ -188,14 +189,12 @@ Abbreviated response (ellipsis placeholders are not JSON):
 
 Streams the complete live buy-orders catalog as NDJSON, with one JSON object per line. The snapshot is captured once at request start and then streamed in full.
 
-**Tiers:** Starter, Pro, Quant
-**Rate limit:** rolling 24h quota of successful stream starts per API key — **50/day on `pro`, 300/day on `quant`**, counted separately from [`POST /prices`](/api-reference/prices#post-/prices-—-stream-full-prices-snapshot). One active stream per API key at a time (`409` otherwise, with `Retry-After`).
+**Tiers:** [Pro, Quant](/guides/pricing-plans)
+**Rate limit:** [rolling 24h quota](/guides/rate-limits) of successful stream starts per API key (**50/day on `pro`, 300/day on `quant`**), counted separately from [`POST /prices`](/api-reference/prices#post-/prices-—-stream-full-prices-snapshot). Only one stream per API key can run at a time (`409` otherwise, with `Retry-After`).
 
-<Tip>
-  **⚡ Why NDJSON?** A full market snapshot contains **hundreds of thousands** of bids. If this payload were delivered as a standard JSON array (`[...]`), your backend would be forced to decompress and buffer a massive ~200MB string into memory before `JSON.parse()` could even begin. This causes delayed processing, blocked event loops, and massive RAM spikes.
-
-  By streaming this endpoint as NDJSON, CS2Cap achieves a sub-1s TTFB (~500ms). Your backend can decompress and parse the stream line-by-line as packets arrive, which keeps memory usage minimal and allows for instant inserts in your database.
-</Tip>
+<Note>
+  Full catalog responses are large (hundreds of thousands of bids). Streaming one JSON object per line lets your client read and process entries incrementally instead of buffering the entire payload in memory first.
+</Note>
 
 ### Query parameters
 
@@ -507,7 +506,7 @@ console.log(response);
 ### Parameters
 
 <ParamField query="item_id" type="integer">
-  Filter by item ID. Takes precedence over `market_hash_name` and `phase` when provided.
+  Filter by [item ID](/api-reference/catalog#get-/items-—-list-items). Takes precedence over `market_hash_name` and `phase` when provided.
 </ParamField>
 
 <ParamField query="market_hash_name" type="string">
@@ -539,7 +538,7 @@ console.log(response);
 </ParamField>
 
 <ParamField query="cursor" type="string">
-  Cursor for keyset pagination. Pass the `next_cursor` value from the previous response.
+  Pagination cursor. Pass the `next_cursor` value from the previous response.
 </ParamField>
 
 ### Response example
@@ -600,9 +599,9 @@ Abbreviated response (ellipsis placeholders are not JSON):
 </ResponseField>
 
 <Note>
-  A record is written only when the bid price or number of bids changes, so a day without records does not mean the item had no bids. No record is written when the last bid is removed from the marketplace, so history alone cannot tell an unchanged bid from a removed one: a record carried forward to the next one may cover a period without bids. Use `GET /bids` to check whether the item currently has a bid. Carrying a record forward starts from the last record before your window, so request an earlier `start` if you need the opening value.
+  A record is written only when the bid price or number of bids changes, so a day without records does not mean the item had no bids. No record is written when the last bid is removed from the marketplace, so history alone cannot tell an unchanged bid from a removed one: a record carried forward to the next one may cover a period without bids. Use [`GET /bids`](/api-reference/bids#get-/bids-—-list-bids) to check whether the item currently has a bid. Carrying a record forward starts from the last record before your window, so request an earlier `start` if you need the opening value.
 </Note>
 
 <Note>
-  `pagination.total` is always `-1` on this endpoint. Use `has_next` and `next_cursor` to paginate.
+  `pagination.total` is always `-1` on this endpoint. Use `has_next` and `next_cursor` to paginate (see [Pagination](/reference/field-reference#pagination)).
 </Note>

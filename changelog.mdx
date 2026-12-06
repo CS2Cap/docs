@@ -1,41 +1,42 @@
 ---
 title: "Changelog: Releases and Breaking Changes"
 description: "Public-facing API, documentation, and platform changes to CS2Cap that affect integrators. Breaking changes, new endpoints, and deprecations listed here."
+icon: "clock-rotate-left"
 ---
 
 This changelog tracks public API, documentation, and platform changes that affect integrators. You will find new endpoints, breaking changes, deprecations, and improvements here as they ship. Non-breaking internal changes and infrastructure updates are not listed.
 
 ## 2026-12 — Removed listings in price history
 
-Items from `GET /v1/prices/history` include `delisted_at`: the time the provider's last listing was removed, ending that record. It is `null` when the item stayed listed until the next record, is still listed, or the removal was not recorded.
+Items from [`GET /v1/prices/history`](/api-reference/prices#get-/prices/history-—-price-history) include `delisted_at`: the time the provider's last listing was removed, ending that record. It is `null` when the item stayed listed until the next record, is still listed, or the removal was not recorded.
 
 - Carry a record forward to its `delisted_at`, or to the next record when it is `null`. Earlier documentation said to always carry it forward to the next record, which fills periods when the item had no listing.
 - Removals are recorded since December 2026. Most earlier ones are not known.
-- `GET /v1/bids/history` does not report removed bids.
+- [`GET /v1/bids/history`](/api-reference/bids#get-/bids/history-—-bid-history) does not report removed bids.
 
 This is additive. No existing fields changed.
 
 ## 2026-10 — Full game catalog
 
-`GET /v1/items` keeps returning tradable items by default. Set `only_tradable=false` to include every game item. `GET /v1/items/{item_id}` resolves either kind.
+[`GET /v1/items`](/api-reference/catalog#get-/items-—-list-items) keeps returning tradable items by default. Set `only_tradable=false` to include every game item. `GET /v1/items/{item_id}` resolves either kind.
 
 - Item records include `name` (display name) and `tradable`.
 - `market_hash_name` can be null for untradable items, which only appear with `only_tradable=false` or by id.
-- Prices, bids, history and analytics for an untradable item return HTTP 400 with `code: ITEM_NOT_TRADABLE`. Watchlists, alerts and portfolios refuse these items too. Batch price and bid requests omit them and include them in the existing `items_not_found` list.
+- Prices, bids, history and analytics for an untradable item return HTTP 400 with [`code: ITEM_NOT_TRADABLE`](/reference/error-codes). Watchlists, alerts and portfolios refuse these items too. Batch price and bid requests omit them and include them in the existing `items_not_found` list.
 
 ## 2026-10 — Partial results when a provider is unavailable
 
 Prices and bids no longer fail outright when one of the requested providers has no data available.
 
-- `POST /v1/prices` and `POST /v1/bids` stream the available providers and name the missing ones in a new `X-Snapshot-Unavailable-Providers` response header (comma-separated). Previously the stream returned `503` when the first requested provider had no data.
-- `GET /v1/prices` and `GET /v1/bids` listings (no `item_id` or `market_hash_name`) return the available providers and list the missing ones in a new `meta.unavailable_providers` field. Previously any missing provider returned `503`.
+- [`POST /v1/prices`](/api-reference/prices#post-/prices-—-stream-full-prices-snapshot) and [`POST /v1/bids`](/api-reference/bids#post-/bids-—-stream-full-bids-snapshot) stream the available providers and name the missing ones in a new `X-Snapshot-Unavailable-Providers` response header (comma-separated). Previously the stream returned `503` when the first requested provider had no data.
+- [`GET /v1/prices`](/api-reference/prices#get-/prices-—-list-prices) and [`GET /v1/bids`](/api-reference/bids#get-/bids-—-list-bids) listings (no `item_id` or `market_hash_name`) return the available providers and list the missing ones in a new `meta.unavailable_providers` field. Previously any missing provider returned `503`.
 - `503` is still returned when none of the requested providers are available.
 
 This is additive. No existing fields changed.
 
 ## 2026-09 — `stale` flag on prices and bids
 
-Prices and bids rows now say whether they are still confirmed by the provider.
+[Prices](/api-reference/prices) and [bids](/api-reference/bids) rows now say whether they are still confirmed by the provider.
 
 - Every row from `GET /v1/prices`, `POST /v1/prices`, `POST /v1/prices/batch`, `GET /v1/bids`, `POST /v1/bids`, and `POST /v1/bids/batch` includes `stale`. It is `true` when the provider's most recent scan did not include the listing or buy order, so the price shown is the last one observed and may already be gone.
 - New `exclude_stale` option (query parameter on the list and stream endpoints, body field on the batch endpoints) leaves those rows out. It defaults to `false`, so existing integrations see the same rows as before.
@@ -83,26 +84,26 @@ for await (const event of feed.streamPrices({ providers: ["steam"], itemIds: [17
 
 </CodeGroup>
 
-`FeedStream` is the supported way to consume the feeds from the SDKs. The generated
+`FeedStream` is the supported way to consume the feeds from the [SDKs](/sdks). The generated
 `FeedApi` class reads a whole response before returning, which never completes on a
 stream. See the [Feed API reference](/api-reference/feed) for the event catalog and
 reconnect guidance.
 
 ## 2026-08 — Portfolio list valuation and import cost basis
 
-`GET /portfolio` now accepts `include=value`, which adds `total_value` and
+[`GET /portfolio`](/api-reference/portfolio#get-/portfolio) now accepts `include=value`, which adds `total_value` and
 `change_24h_pct` to every portfolio in the response. It is opt-in because valuing each
 portfolio costs an extra lookup. The list model also returns `currency` and
 `price_provider` so you can tell how a portfolio is being valued.
 
-`POST /portfolio/{id}/import` accepts a `prices` map keyed by Steam asset ID. Each
+[`POST /portfolio/{id}/import`](/api-reference/portfolio#post-/portfolio/id/import) accepts a `prices` map keyed by Steam asset ID. Each
 imported asset with a price also gets a matching `buy` transaction, so imported items
 arrive with cost basis instead of needing a second pass.
 
 ## 2026-08 — Liquidity score rebalanced around confirmed sales
 
 The liquidity score now weighs evidence differently. The range stays `0-100` and no field
-names change, but **scores move for some items** — recompute anything you cached or
+names change, but **scores move for some items**; recompute anything you cached or
 threshold against.
 
 | Part | Maximum points |
@@ -119,7 +120,7 @@ which already smooths 24h, 7d, and 30d sales evidence. See the
 
 ## 2026-07 — Best bid excludes same-provider bids above the ask
 
-`best_bid` in market analytics now ignores bids from the same provider that sit at or
+`best_bid` in [market analytics](/api-reference/market-analytics) now ignores bids from the same provider that sit at or
 above that provider's current ask. Those entries were arbitrage artifacts rather than
 offers you could actually sell into.
 
@@ -127,17 +128,17 @@ offers you could actually sell into.
 
 Two Server-Sent Events endpoints replace polling `/prices` and `/bids` on a timer:
 
-- `GET /feed/prices` — price changes as providers refresh
-- `GET /feed/bids` — buy-order changes
+- [`GET /feed/prices`](/api-reference/feed#get-/feed/prices-—-stream-price-changes): price changes as providers refresh
+- [`GET /feed/bids`](/api-reference/feed#get-/feed/bids-—-stream-bid-changes): buy-order changes
 
 Both take repeatable `providers`, `item_ids`, and `market_hash_names` filters, and are
-available on the Quant tier. Delivery is fire-and-forget with no event history, so
-re-fetch current state before reconnecting. See the
+available on the [Quant tier](/guides/pricing-plans). Events are live-only with no history, so
+re-fetch current prices or bids before reconnecting. See the
 [Feed API reference](/api-reference/feed).
 
 ## 2026-07 — New provider: SkinSwap Trade
 
-`skinswap_t` is accepted anywhere a provider key is, and appears in provider lists
+`skinswap_t` is accepted anywhere a [provider key](/reference/providers) is, and appears in provider lists
 alongside the existing `skinswap` marketplace.
 
 ## 2026-07 — SDK v3.0.0: new repositories and renamed methods
@@ -148,8 +149,8 @@ the REST API itself is unchanged.
 
 **New homes**
 
-- Python: [`CS2Cap/cs2cap-python`](https://github.com/CS2Cap/cs2cap-python) — `pip install cs2cap==3.0.0`
-- Node/TypeScript: [`CS2Cap/cs2cap-node`](https://github.com/CS2Cap/cs2cap-node) — `npm install cs2cap@3.0.0`
+- Python: [`CS2Cap/cs2cap-python`](https://github.com/CS2Cap/cs2cap-python): `pip install cs2cap==3.0.0`
+- Node/TypeScript: [`CS2Cap/cs2cap-node`](https://github.com/CS2Cap/cs2cap-node): `npm install cs2cap@3.0.0`
 - The former `CS2Cap/SDKs` repository is archived.
 
 **Renamed methods** (TypeScript / Python)

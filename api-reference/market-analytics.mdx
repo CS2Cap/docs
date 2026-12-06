@@ -1,15 +1,16 @@
 ---
 title: "Market Analytics API: Arbitrage and Indicators"
 description: "Query cross-market arbitrage opportunities, category indexes, technical indicators, and per-item market analytics snapshots across all CS2 providers."
+icon: "chart-line"
 ---
 
-The Market Analytics API gives you programmatic access to CS2 market intelligence: scan for arbitrage across 39 buy and sell providers, view category-level market cap indexes, compute technical indicators from composite OHLCV candles, and retrieve per-item analytics snapshots with full provider depth data.
+Scan arbitrage opportunities across [40+ buy providers](/reference/providers) and [12 buy-order markets](/reference/providers#buy-order-enabled-providers), view category market caps, calculate technical indicators from [OHLCV candles](/api-reference/prices#get-/prices/candles-—-price-candles-ohlcv), and read per-item analytics.
 
 ## GET /market/arbitrage
 
 Scans buy-side and sell-side providers for cross-market arbitrage opportunities and ranks results by estimated net profit after fees.
 
-**Tiers:** Quant
+**Tiers:** [Quant](/guides/pricing-plans)
 
 <CodeGroup>
 
@@ -65,7 +66,7 @@ console.log(response);
 </ParamField>
 
 <ParamField query="providers_sell" type="string[]">
-  Sell-side provider keys. Repeat the parameter to pass more than one. Only providers that support buy orders are valid here: `buff163`, `buffmarket`, `c5`, `csfloat`, `dmarket`, `dupefi`, `ecosteam`, `marketcsgo`, `steam`, `waxpeer`, `whitemarket`, `youpin`.
+  Sell-side provider keys. Repeat the parameter to pass more than one. Only providers that support [buy orders](/reference/providers#buy-order-enabled-providers) are valid here: `buff163`, `buffmarket`, `c5`, `csfloat`, `dmarket`, `dupefi`, `ecosteam`, `marketcsgo`, `steam`, `waxpeer`, `whitemarket`, `youpin`.
 </ParamField>
 
 <ParamField query="limit" type="integer">
@@ -158,18 +159,18 @@ console.log(response);
 </ResponseField>
 
 <Note>
-  `buy_price_usd`, `sell_price_usd`, `estimated_fees_usd`, and `net_profit_usd` are decimal strings in USD — not minor units (cents).
+  `buy_price_usd`, `sell_price_usd`, `estimated_fees_usd`, and `net_profit_usd` are decimal strings in USD, not [minor units](/core-concepts#prices-use-minor-units).
 </Note>
 
 <Note>
-  `pagination.total` is always `-1` on this endpoint. Use offset pagination only — passing a `cursor` returns HTTP 400.
+  `pagination.total` is always `-1` on this endpoint. Use offset pagination only; passing a `cursor` returns HTTP `400`.
 </Note>
 
 ---
 
 ## GET /market/indexes
 
-Aggregates the cached 24-hour market snapshot into category-level market cap indexes grouped by `item_type` or `weapon_type`.
+Groups 24-hour market cap indexes by `item_type` or `weapon_type`.
 
 **Tiers:** Quant
 
@@ -276,7 +277,7 @@ console.log(response);
 
 ## GET /market/indicators
 
-Computes technical indicators — including RSI, MACD, Bollinger Bands, ATR, VWAP, and OBV — from composite OHLCV candles across all providers for a single item.
+Computes technical indicators (RSI, MACD, Bollinger Bands, ATR, VWAP, and OBV) from OHLCV candles across all providers for a single item.
 
 **Tiers:** Quant
 
@@ -336,7 +337,7 @@ console.log(response);
 </ParamField>
 
 <ParamField query="currency" type="string" default="USD">
-  Output currency for price-level indicators (ISO 4217).
+  Output currency for price-level indicators (ISO 4217; see [`GET /fx`](/api-reference/catalog#get-/fx-—-fx-rates)).
 </ParamField>
 
 ```json Response example
@@ -456,16 +457,16 @@ console.log(response);
 </ResponseField>
 
 <Note>
-  This endpoint does not accept a `provider` filter — indicators reflect the best available price across all providers. `close_price_usd` is always in USD. Price-level indicators (SMA, EMA, Bollinger Bands) are returned in your requested `currency`.
+  This endpoint does not accept a `provider` filter because indicators use the best available price across all providers. `close_price_usd` is always in USD. Price-level indicators (SMA, EMA, Bollinger Bands) are returned in your requested `currency`.
 </Note>
 
 ---
 
 ## GET /market/items
 
-Returns a market-wide summary snapshot with one row per catalog item. Liquidity is always scored against the 24-hour horizon. The snapshot is refreshed periodically — requests return the most recently available data.
+Returns a market-wide summary snapshot with one row per catalog item, scored over the 24-hour window. Data refreshes periodically.
 
-**Tiers:** Pro, Quant
+**Tiers:** [Pro, Quant](/guides/pricing-plans)
 
 <CodeGroup>
 
@@ -585,31 +586,31 @@ This endpoint takes no query parameters.
 </ResponseField>
 
 <ResponseField name="data.items[].summary.liquidity" type="integer">
-  Composite liquidity score (0–100) scored against the 24h horizon.
+  Overall [liquidity score](/guides/liquidity-score) (0–100) for the last 24 hours.
 </ResponseField>
 
 <ResponseField name="data.items[].summary.listing_score" type="integer | null">
-  Fresh competitive listing-depth component score (0–15). `null` when liquidity data is unavailable.
+  Component score (0–15) based on active listing depth near the best price. `null` when unavailable.
 </ResponseField>
 
 <ResponseField name="data.items[].summary.gap_score" type="integer | null">
-  Fee-adjusted same-provider execution-quality component score (0–25), including bid depth. `null` when liquidity data is unavailable.
+  Component score (0–25) comparing ask and buy-order prices after fees on the same marketplace. `null` when unavailable.
 </ResponseField>
 
 <ResponseField name="data.items[].summary.volume_score" type="integer | null">
-  Smoothed confirmed 24h/7d/30d sales-velocity component score (0–45). `null` when liquidity data is unavailable.
+  Component score (0–45) based on recent sales volume over 24h, 7d, and 30d. `null` when unavailable.
 </ResponseField>
 
 <ResponseField name="data.items[].summary.stability_score" type="integer | null">
-  Provider-normalized price-stability component score (0–5), combining observation density and within-provider variation over the last 24 hours. `null` when insufficient history.
+  Component score (0–5) reflecting price consistency over the last 24 hours. `null` when there is not enough history.
 </ResponseField>
 
 <ResponseField name="data.items[].summary.external_score" type="integer | null">
-  Provider, execution-book, and confirmed-sales data coverage score (0–10). `null` when liquidity data is unavailable.
+  Component score (0–10) reflecting how many marketplaces and data types cover this item. `null` when unavailable.
 </ResponseField>
 
 <Note>
-  `best_ask_usd` and all `price_*` values are decimal strings in USD — not minor units. Rows are sorted by rank, then by item ID.
+  `best_ask_usd` and all `price_*` values are decimal strings in USD, not minor units. Rows are sorted by rank, then by item ID.
 </Note>
 
 ---
@@ -766,7 +767,7 @@ console.log(response);
 ```
 
 <ResponseField name="data.providers" type="array">
-  Per-provider depth and spread data. Ask-driven: providers with a live ask but no current bid still appear with `bid_usd`, `spread_usd`, `spread_pct`, and `bid_depth` set to `null`.
+  Per-provider depth and spread data. Providers with an active ask but no current bid still appear with `bid_usd`, `spread_usd`, `spread_pct`, and `bid_depth` set to `null`.
   <Expandable title="provider properties">
     <ResponseField name="provider" type="string">Provider key.</ResponseField>
     <ResponseField name="ask_usd" type="string">Best ask price as a decimal string in USD.</ResponseField>
@@ -792,16 +793,16 @@ console.log(response);
 </ResponseField>
 
 <Note>
-  `ask_usd`, `bid_usd`, `spread_usd`, and `total_value_24h_usd` are decimal strings in USD — not minor units. `summary.best_bid_usd` excludes same-provider bids where `bid_anomaly` is `true`; bid-only providers remain eligible and do not appear in `data.providers[]`. A summary bid can still exceed the summary ask when those values come from different providers.
+  `ask_usd`, `bid_usd`, `spread_usd`, and `total_value_24h_usd` are decimal strings in USD, not minor units. `summary.best_bid_usd` skips same-provider bids where `bid_anomaly` is `true`, though `summary.best_bid_usd` can still exceed `summary.best_ask_usd` when they come from different providers.
 </Note>
 
 <Warning>
-  `bid_anomaly: true` indicates the best bid exceeds the best ask on that provider, which produces a negative `spread_pct`. This is a data anomaly, not a tradeable state.
+  `bid_anomaly: true` means the highest bid is above the lowest ask on that provider (giving a negative `spread_pct`). Treat this as anomalous data, not a tradeable arbitrage.
 </Warning>
 
 ## GET /market/history/chart
 
-Returns per-provider daily price history for a single item — one price point per provider per UTC day, spanning years of history (i.e. up to 2013 for Steam) up to the present. Built for charting long horizons.
+Returns per-provider daily closing prices for a single item, with one point per provider per UTC day spanning multi-year history (back to 2013 for Steam).
 
 **Tiers:** Quant
 
@@ -877,7 +878,7 @@ Provide either `item_id` or `market_hash_name`. With no time parameters the resp
 </ParamField>
 
 <ParamField query="currency" type="string" default="USD">
-  Target currency for returned prices (ISO 4217).
+  Target currency for returned prices (ISO 4217; see [`GET /fx`](/api-reference/catalog#get-/fx-—-fx-rates)).
 </ParamField>
 
 <ParamField query="include_defunct" type="boolean" default="false">
@@ -912,7 +913,7 @@ Provide either `item_id` or `market_hash_name`. With no time parameters the resp
 ```
 
 <ResponseField name="meta.providers" type="string[]">
-  The provider keys actually present in `series` — those with at least one point in the requested window.
+  The provider keys present in `series` (only providers with at least one point in the requested window).
 </ResponseField>
 
 <ResponseField name="series[].data[].t" type="integer">
@@ -920,7 +921,7 @@ Provide either `item_id` or `market_hash_name`. With no time parameters the resp
 </ResponseField>
 
 <ResponseField name="series[].data[].price" type="integer">
-  Closing price for that day in minor units of the response currency (e.g. `546976` = $5,469.76).
+  Closing price for that day in [minor units](/core-concepts#prices-use-minor-units) of the response currency (e.g. `546976` = $5,469.76).
 </ResponseField>
 
 <ResponseField name="series[].data[].qty" type="integer">

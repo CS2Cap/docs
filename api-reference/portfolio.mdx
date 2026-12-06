@@ -1,9 +1,10 @@
 ---
 title: "Portfolio API: Track and Value Your CS2 Items"
-description: "Create saved portfolios, record buy/sell transactions, import Steam inventory, and value holdings statlessly or against stored portfolios across providers."
+description: "Create saved portfolios, record buy/sell transactions, import Steam inventory, and value holdings statelessly or against stored portfolios across providers."
+icon: "wallet"
 ---
 
-The Portfolio API supports two complementary use cases: **stateless valuation** for one-off item lists you send in the request body, and **saved portfolios** that persist items and transactions under your account for ongoing tracking and historical analysis. Portfolio item limits are 1,000 items for Free and Starter accounts, 5,000 for Pro, and 10,000 for Quant — the same limit applies regardless of how items were added.
+The Portfolio API supports two complementary use cases (walked through in the [Portfolio guide](/guides/portfolio)): **stateless valuation** for one-off item lists you send in the request body, and **saved portfolios** that persist items and transactions under your account for ongoing tracking and historical analysis. [Portfolio item limits](/guides/pricing-plans) are 1,000 items for Free and Starter accounts, 5,000 for Pro, and 10,000 for Quant across all import and add methods.
 
 ## Portfolio management
 
@@ -242,15 +243,15 @@ console.log(response);
 </CodeGroup>
 
 <ParamField body="items" type="array" required>
-  Array of objects, each with `item_id` (integer) and `quantity` (integer). Maximum 100 items per request.
+  Array of objects, each with [`item_id`](/api-reference/catalog#get-/items-—-list-items) (integer) and `quantity` (integer). Maximum 100 items per request.
 </ParamField>
 
 <ParamField body="providers" type="string[]">
-  Optional provider filter. Omit to use all available providers.
+  Optional [provider](/reference/providers) filter. Omit to use all available providers.
 </ParamField>
 
 <ParamField body="currency" type="string" default="USD">
-  Target output currency (ISO 4217).
+  Target output currency ([ISO 4217](/api-reference/catalog#get-/fx-—-fx-rates)).
 </ParamField>
 
 ```json Request body
@@ -296,7 +297,7 @@ console.log(response);
     <ResponseField name="market_hash_name" type="string">Full item name.</ResponseField>
     <ResponseField name="phase" type="string | null">Phase variant, or `null`.</ResponseField>
     <ResponseField name="quantity" type="integer">Quantity from the request.</ResponseField>
-    <ResponseField name="best_ask" type="number">Best ask price for a single unit, in the requested currency's minor units.</ResponseField>
+    <ResponseField name="best_ask" type="number">Best ask price for a single unit, in the requested currency's [minor units](/core-concepts#prices-use-minor-units).</ResponseField>
     <ResponseField name="item_value" type="number">`best_ask × quantity`.</ResponseField>
     <ResponseField name="providers" type="array">Per-provider breakdown when available.</ResponseField>
   </Expandable>
@@ -377,7 +378,7 @@ console.log(response);
 </ParamField>
 
 <Note>
-  This is a live valuation based on current indexed prices, not a historical replay.
+  This is a live valuation based on current market prices, not historical performance.
 </Note>
 
 ---
@@ -386,7 +387,7 @@ console.log(response);
 
 ### POST /portfolio/:id/import
 
-Imports items from your linked Steam inventory into a saved portfolio. If you omit `asset_ids`, the full inventory is imported.
+Imports items from your [linked Steam inventory](/api-reference/inventory) into a saved portfolio. If you omit `asset_ids`, the full inventory is imported.
 
 **Auth:** API key required + linked Steam account
 
@@ -448,7 +449,7 @@ console.log(response);
 ```
 
 <ParamField body="prices" type="object">
-  Optional per-unit purchase price in minor units, keyed by Steam asset ID. Every imported asset with a price also gets a matching `buy` transaction — dated today, marketplace `steam`, in the portfolio's base currency — so the import carries cost basis. Assets you leave out are imported without one.
+  Optional per-unit purchase price in minor units, keyed by Steam asset ID. Every imported asset with a price also gets a matching `buy` transaction (dated today, marketplace `steam`, in the portfolio's base currency) to track cost basis. Assets you leave out are imported without one.
 </ParamField>
 
 <Note>
@@ -697,12 +698,8 @@ console.log(response);
 </ParamField>
 
 <ParamField path="entry_id" type="string" required>
-  Portfolio entry UUID. This is the UUID assigned to the portfolio entry — it is not the catalog `item_id`.
+  Portfolio entry UUID (not the catalog `item_id`). Retrieve it from `GET /portfolio/:id/items`.
 </ParamField>
-
-<Note>
-  `entry_id` is the portfolio entry UUID, not the catalog `item_id`. You can retrieve it from `GET /portfolio/:id/items`.
-</Note>
 
 ---
 
@@ -1117,9 +1114,9 @@ console.log(response);
 </ParamField>
 
 <ParamField query="cursor" type="string">
-  Opaque cursor from the previous page for cursor-based pagination.
+  Pagination cursor from the previous page.
 </ParamField>
 
 <Note>
-  Historical valuation is daily only. Each day's value uses the best available price across your selected providers. If no price update exists for a given day, the most recent available price is used. `pagination.total` is always `-1` — use `next_cursor` to paginate.
+  Historical valuation is daily only. Each day's value uses the best available price across your selected providers. If no price update exists for a given day, the most recent available price is used. `pagination.total` is always `-1`; use `next_cursor` to page through results (see [Pagination](/reference/field-reference#pagination)).
 </Note>

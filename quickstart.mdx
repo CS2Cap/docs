@@ -1,15 +1,16 @@
 ---
 title: "Quickstart: Make Your First CS2Cap API Call"
-description: "Learn how to make your first CS2Cap API request using the Python or TypeScript SDK. Goes from zero to a live price response in a few steps."
+description: "Install the Python or TypeScript SDK, configure your API key, and send your first CS2Cap price request."
+icon: "bolt"
 ---
 
-This guide walks you through everything you need to make a live CS2 item price request with the CS2Cap SDK. You'll set up your credentials, send a request, read the response, and know how to handle the most common errors — all before you write a single line of production code.
+Install an [SDK](/sdks), set your [API key](/authentication), and fetch live prices for a CS2 item.
 
 <Steps>
 
   <Step title="Install the SDK">
 
-    Install the SDK for the language you are using.
+    Install the Python or TypeScript package.
 
     <CodeGroup>
 
@@ -27,7 +28,7 @@ This guide walks you through everything you need to make a live CS2 item price r
 
   <Step title="Set up environment variables">
 
-    Store your base URL and API key as environment variables so you never hardcode credentials into your code.
+    Export your base URL and API key as environment variables:
 
     ```bash
     export CS2C_API_BASE="https://api.cs2c.app/v1"
@@ -35,14 +36,14 @@ This guide walks you through everything you need to make a live CS2 item price r
     ```
 
     <Tip>
-      Generate your API key from the Account page at [cs2cap.com](https://cs2cap.com?utm_source=docs&utm_medium=referral&utm_campaign=docs) after verifying your email address.
+      An API key is automatically generated after email verification in your account's [Settings](https://cs2cap.com/account/settings?utm_source=docs&utm_medium=referral&utm_campaign=docs) page.
     </Tip>
 
   </Step>
 
   <Step title="Make your first request">
 
-    Query the [`/prices`](/api-reference/prices) endpoint for an AK-47 | Redline (Field-Tested) across the Steam marketplace. This is the fastest way to confirm your key is working and to see what a real response looks like.
+    Query [`/prices`](/api-reference/prices) for `AK-47 | Redline (Field-Tested)` on Steam:
 
     <CodeGroup>
 
@@ -95,9 +96,9 @@ This guide walks you through everything you need to make a live CS2 item price r
 
     The `/prices` response has three top-level fields:
 
-    - `items` — the records you asked for, one object per provider result
-    - `meta` — response context: the currency you requested, your filter parameters, and which providers actually returned data
-    - `pagination` — paging state. Cursor endpoints such as `/sales` and `/prices/history` use `next_cursor` and report `total: -1`; do not treat that value as a record count.
+    - `items`: matching records, one object per provider result
+    - `meta`: response context, including requested currency, applied filters, and which providers returned data
+    - `pagination`: paging state. Cursor endpoints such as [`/sales`](/api-reference/sales) and [`/prices/history`](/api-reference/prices#get-/prices/history-—-price-history) use `next_cursor` and report `total: -1`; do not treat `total` as a [pagination](/reference/field-reference#pagination) record count.
 
     The following illustrative response shows a separate Doppler query, not the AK-47 request above.
 
@@ -142,14 +143,14 @@ This guide walks you through everything you need to make a live CS2 item price r
     ```
 
     <Note>
-      All price fields use **minor units** (integer cents). A `lowest_ask` of `2550` with `currency: USD` means **$25.50**. Divide by 100 to convert to the major unit for any two-decimal currency.
+      All price fields use [**minor units**](/core-concepts#prices-use-minor-units) (integer cents). A `lowest_ask` of `2550` with `currency: USD` means **$25.50**. Divide by 100 to convert to the major unit for any two-decimal currency.
     </Note>
 
   </Step>
 
   <Step title="Common next requests">
 
-    Once you have a working [`/prices`](/api-reference/prices) call, these four requests cover the most frequent follow-up queries. The `item_id` lookup is a good second step — it gives you the stable numeric ID you can reuse across endpoints without passing the full item name each time.
+    Once `/prices` works, resolve an item's stable numeric `item_id` via [`/items`](/api-reference/catalog#get-/items-—-list-items) so you don't have to pass full names on every request, then query bids, sales, or price history as needed.
 
     <CodeGroup>
 
@@ -240,25 +241,25 @@ This guide walks you through everything you need to make a live CS2 item price r
     </CodeGroup>
 
     <Note>
-      Buy orders require Starter or higher. Sales and raw history require Pro or higher. If your tier does not include an endpoint, the request returns `403` until you upgrade. See [Pricing & Plans](/guides/pricing-plans) for a full endpoint-by-tier breakdown.
+      [Buy orders](/api-reference/bids) require Starter or higher. [Sales](/api-reference/sales) and raw history require Pro or higher. If your tier does not include an endpoint, the request returns `403` until you upgrade. See [Pricing & Plans](/guides/pricing-plans) for a full endpoint-by-tier breakdown.
     </Note>
 
   </Step>
 
   <Step title="Handle common failures">
 
-    The table below covers the errors you're most likely to encounter while integrating. Treat these as your first-line debugging checklist before opening a support ticket.
+    Common integration errors:
 
     | Status | Code | What it means |
     |--------|------|---------------|
     | `401` | `AUTH_INVALID_API_KEY` | The key is not recognized. Missing headers, malformed credentials, and revoked keys have distinct codes; see [Authentication](/authentication). |
-    | `429` | `RATE_LIMIT_EXCEEDED` | You're sending requests faster than your plan allows. Back off and respect the `Retry-After` response header before retrying. |
-    | `429` | `RATE_LIMIT_MONTHLY_QUOTA_EXCEEDED` | You've exhausted your plan's monthly request quota. Upgrade your plan or wait for the quota to reset. |
-    | `503` | `PRICES_INDEX_UNAVAILABLE` or `BIDS_INDEX_UNAVAILABLE` | A data index is temporarily unavailable due to a refresh cycle or upstream issue. Retry with bounded exponential backoff; recovery time varies. |
+    | `429` | `RATE_LIMIT_EXCEEDED` | You're sending requests faster than your plan allows. Back off and respect the `Retry-After` response header before retrying; see [Rate Limits](/guides/rate-limits). |
+    | `429` | `RATE_LIMIT_MONTHLY_QUOTA_EXCEEDED` | You've exhausted your plan's monthly request quota. Upgrade in [Pricing & Plans](/guides/pricing-plans) or wait for the quota to reset. |
+    | `503` | `PRICES_INDEX_UNAVAILABLE` or `BIDS_INDEX_UNAVAILABLE` | Price or bid data is temporarily unavailable. Retry after a short delay; see [Error Codes](/reference/error-codes). |
     | `422` | `VALIDATION_ERROR` | One or more query parameters are missing, have the wrong type, or contain an invalid value. Check the response body for a `detail` field that identifies the offending parameter. |
 
     <Warning>
-      Do not retry `401` or `422` errors without first fixing the underlying issue — they will not self-resolve. For these read requests, retry transient `503` errors with bounded backoff and respect `Retry-After` on `429`. Monthly quota exhaustion requires waiting for the reset or upgrading your plan.
+      Do not retry `401` or `422` responses without fixing the request or key. Wait briefly before retrying `503` responses, and follow `Retry-After` on `429`. Monthly quota errors clear at the next billing reset or after a plan upgrade.
     </Warning>
 
   </Step>
@@ -272,7 +273,7 @@ This guide walks you through everything you need to make a live CS2 item price r
     Learn how API keys work and how to rotate them.
   </Card>
   <Card title="Core concepts" icon="book-open" href="/core-concepts">
-    Understand providers, minor units, pagination, and the data model before you build.
+    Minor units, provider keys, item identity, and caching behavior.
   </Card>
   <Card title="API reference" icon="code" href="/api-reference/overview">
     Browse every endpoint: prices, bids, sales, analytics, portfolio, and account management.

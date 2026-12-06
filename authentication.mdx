@@ -1,9 +1,10 @@
 ---
 title: "Authentication: API Keys and Bearer Tokens"
-description: "CS2Cap uses API key authentication via the Authorization header. Learn how to get your key, use it in requests, and handle auth errors."
+description: "Learn how to get your key, use it in requests, and handle auth errors."
+icon: "key"
 ---
 
-Every request to a CS2Cap market-data endpoint must include an API key in the `Authorization` header. There are no cookies, sessions, or OAuth flows for API access — your key is the only credential the API requires. Keep it secret and never commit it to source control.
+**All requests must be authenticated via an email-verified account's** API key in the `Authorization` header (bearer token). This is the only credential required; keep it secret and never commit it to source control.
 
 ## Get your API key
 
@@ -15,10 +16,10 @@ Every request to a CS2Cap market-data endpoint must include an API key in the `A
     Add and verify an email address on your account. Email verification is required before any API key can be issued or reissued.
   </Step>
   <Step title="Generate your key">
-    Go to [cs2cap.com/account/api-keys](https://cs2cap.com/account/api-keys?utm_source=docs&utm_medium=referral&utm_campaign=docs) and generate your initial API key. Copy it immediately — it is only shown once.
+    Go to [cs2cap.com/account/api-keys](https://cs2cap.com/account/api-keys?utm_source=docs&utm_medium=referral&utm_campaign=docs) and generate your initial API key. Copy it immediately, as it is only shown once.
   </Step>
   <Step title="Add the key to your SDK configuration">
-    Configure the SDK with your API key once. The client sends the required `Authorization` header on every request.
+    Configure the [SDK](/sdks) with your API key once. The client sends the required `Authorization` header on every request.
   </Step>
 </Steps>
 
@@ -87,7 +88,7 @@ console.log(response);
 
 ## API key rules
 
-- **One active key per account.** You cannot have multiple active keys on a single account unless you use sub-keys (available on Quant).
+- **One active key per account.** You cannot have multiple active keys on a single account unless you use sub-keys (available on [Quant](/guides/pricing-plans)).
 - **Email verification is required.** You must have a verified email address on your account before the API will issue or reissue a key.
 - **Keys are sensitive.** Treat your API key like a password. Do not share it publicly or include it in client-side code.
 
@@ -105,7 +106,7 @@ If your key is compromised or you want to rotate it, use your [API Keys page](ht
 
 ## Authentication error codes
 
-When a request fails due to an authentication problem, the API returns a `401` or `403` response with a machine-readable `code` field.
+When a request fails due to an authentication problem, the API returns a `401` or `403` response with a machine-readable `code` field. See the [error codes reference](/reference/error-codes) for all API error codes.
 
 | Code | Status | Meaning |
 | --- | --- | --- |
@@ -113,7 +114,7 @@ When a request fails due to an authentication problem, the API returns a `401` o
 | `AUTH_INVALID_SCHEME` | `401` | The header does not use the Bearer scheme. |
 | `AUTH_INVALID_API_KEY_FORMAT` | `401` | The credential is empty or malformed. |
 | `AUTH_INVALID_API_KEY` | `401` | The key does not exist. |
-| `AUTH_API_KEY_REVOKED` | `401` | The key was revoked — either manually or by a reissue. |
+| `AUTH_API_KEY_REVOKED` | `401` | The key was revoked manually or by a reissue. |
 | `AUTH_ACCOUNT_DISABLED` | `403` | The account associated with this key has been disabled. |
 
 All error responses follow the same shape:

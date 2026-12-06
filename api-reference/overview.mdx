@@ -1,9 +1,10 @@
 ---
 title: "CS2Cap API: Base URL, Auth, and Rate Limits"
 description: "Base URL, Bearer authentication, per-tier rate limits, response envelope conventions, and error handling for the CS2Cap market-data API."
+icon: "code"
 ---
 
-The CS2Cap API gives you programmatic access to CS2 market prices, buy orders, recent sales, and item catalog data. All endpoints are served from a single base URL, secured with a Bearer token, and return JSON (or NDJSON for streaming endpoints). This page covers everything you need to start making requests: authentication, rate limits, response conventions, and error handling.
+The CS2Cap API provides CS2 market prices, buy orders, recent sales, analytics, portfolio tools, and item catalog data over HTTP. Every endpoint uses the same base URL, Bearer token authentication, and JSON responses (or NDJSON for full-catalog streams).
 
 ## Base URL
 
@@ -13,7 +14,7 @@ https://api.cs2c.app/v1
 
 ## Authentication
 
-Every market-data endpoint requires your API key in the `Authorization` header:
+Every market-data endpoint requires your [API key](/authentication) in the `Authorization` header:
 
 ```http
 Authorization: Bearer <your_api_key>
@@ -34,7 +35,7 @@ Authorization: Bearer <your_api_key>
 
 ## Rate limits
 
-Rate limits are enforced per API key based on your subscription tier:
+Rate limits are enforced per API key based on your [subscription tier](/guides/pricing-plans) (see [Rate Limits](/guides/rate-limits)):
 
 | Tier | Requests/Minute | Requests/Month |
 | --- | --- | --- |
@@ -72,14 +73,14 @@ X-RateLimit-Tier: pro
 
 - Most list endpoints return an `items` array, plus `meta` and `pagination` objects when relevant.
 - [`GET /items`](/api-reference/catalog#get-/items-—-list-items) returns all matches in a single response when you omit the `limit` parameter.
-- Cursor-paginated endpoints always return `pagination.total = -1`. Use `has_next` and `next_cursor` to paginate.
-- Price fields—`lowest_ask`, `highest_bid`, and `price`—are always returned in **minor units** of the response currency. For example, `531143` in USD means $5,311.43. Divide by 100 for display.
+- Cursor-paginated endpoints always return `pagination.total = -1`. Use `has_next` and `next_cursor` to paginate (see [Pagination](/reference/field-reference#pagination)).
+- Price fields (`lowest_ask`, `highest_bid`, and `price`) are always returned in [**minor units**](/core-concepts#prices-use-minor-units) of the response currency. For example, `531143` in USD means $5,311.43. Divide by 100 for display.
 - `providers`, `providers_buy`, and `providers_sell` are **repeatable** query parameters. Pass them multiple times to include more than one provider: `providers=steam&providers=buff163`.
-- `provider` (singular) always accepts a single provider key.
+- `provider` (singular) always accepts a single [provider key](/reference/providers).
 
 ## Error handling
 
-Every error response includes a stable machine-readable `code` and a human-readable `detail` string.
+Every error response includes a stable machine-readable `code` and a human-readable `detail` string (see [Error Codes](/reference/error-codes)).
 
 ```json
 {
@@ -111,8 +112,8 @@ Every error response includes a stable machine-readable `code` and a human-reada
 | `AUTH_ACCOUNT_DISABLED` | The account associated with this key is disabled. |
 | `RATE_LIMIT_EXCEEDED` | You have exceeded the per-minute request limit. |
 | `RATE_LIMIT_MONTHLY_QUOTA_EXCEEDED` | You have exhausted your monthly request quota. |
-| `PRICES_INDEX_UNAVAILABLE` | The live price index is temporarily unavailable. |
-| `BIDS_INDEX_UNAVAILABLE` | The live bids index is temporarily unavailable. |
+| `PRICES_INDEX_UNAVAILABLE` | Live price data is temporarily unavailable. |
+| `BIDS_INDEX_UNAVAILABLE` | Live bid data is temporarily unavailable. |
 | `PORTFOLIO_NOT_FOUND` | The requested portfolio does not exist. |
 | `PORTFOLIO_LIMIT_REACHED` | You have reached the maximum number of portfolios. |
 | `PORTFOLIO_ITEM_LIMIT_REACHED` | You have reached the maximum number of items in a portfolio. |
@@ -120,12 +121,15 @@ Every error response includes a stable machine-readable `code` and a human-reada
 
 ## Explore the API
 
-<CardGroup cols={3}>
+<CardGroup cols={2}>
   <Card title="Prices" icon="tag" href="/api-reference/prices">
     Current lowest asks, historical records, OHLCV candles, and full-catalog streaming.
   </Card>
   <Card title="Bids" icon="arrow-up" href="/api-reference/bids">
     Highest buy orders across CS2 marketplaces, with streaming and batch lookup.
+  </Card>
+  <Card title="Feed" icon="satellite-dish" href="/api-reference/feed">
+    Real-time Server-Sent Events streams of price and buy-order changes.
   </Card>
   <Card title="Sales" icon="receipt" href="/api-reference/sales">
     Recent transaction history with float, stickers, charms, and inspect links.
@@ -135,6 +139,9 @@ Every error response includes a stable machine-readable `code` and a human-reada
   </Card>
   <Card title="Market Analytics" icon="chart-line" href="/api-reference/market-analytics">
     Aggregated market signals and trend data.
+  </Card>
+  <Card title="Steam Inventory" icon="box-open" href="/api-reference/inventory">
+    Live uncached Steam CS2 inventory lookups for linked or public accounts.
   </Card>
   <Card title="Portfolio" icon="briefcase" href="/api-reference/portfolio">
     Track and value your CS2 inventory across marketplaces.

@@ -1,9 +1,10 @@
 ---
 title: "Supported Marketplaces and Providers"
-description: "Complete list of all 39 active CS2Cap provider keys with market types, fee data, health fields, and usage examples for the providers request parameter."
+description: "Complete list of all providers with market types, fee data, health fields, and usage examples for the providers request parameter."
+icon: "store"
 ---
 
-A provider is a CS2 marketplace that CS2Cap indexes for pricing, bid, and sales data. Each provider has a short string key — such as `steam`, `buff163`, or `csfloat` — that you use in request parameters. Always use the provider key, not the marketplace's display name or brand name.
+CS2Cap tracks marketplaces for [pricing](/api-reference/prices), [bid](/api-reference/bids), and [sales](/api-reference/sales) data. Pass a provider's short string key (such as `steam`, `buff163`, or `csfloat`) in request parameters, not its display name or brand name.
 
 You can filter most market-data endpoints to one or more providers using the repeatable `providers` query parameter:
 
@@ -13,7 +14,7 @@ GET /prices?market_hash_name=AK-47+%7C+Redline+(Field-Tested)&providers=steam&pr
 
 ## Full provider catalog
 
-The following providers support live prices data (a.k.a lowest asks). Used extensively in almost all endpoints.
+The following providers support [live prices](/api-reference/prices) data (a.k.a lowest asks). Used extensively in almost all endpoints.
 
 |  |  |  |
 | :---: | :---: | :---: |
@@ -61,7 +62,7 @@ The following providers support recent sales data. Used with [`/sales`](/api-ref
 
 ## GET /providers endpoint
 
-You can retrieve live metadata, fee information, and health data for all providers in a single request:
+You can retrieve live metadata, fee information, and health data for all providers in a single [`GET /providers`](/api-reference/catalog#get-/providers-—-list-providers) request:
 
 ```bash
 GET https://api.cs2c.app/v1/providers
@@ -73,7 +74,7 @@ To fetch data for a single provider, pass the `provider` parameter:
 GET https://api.cs2c.app/v1/providers?provider=buff163
 ```
 
-This endpoint is available to all tiers (`free`, `starter`, `pro`, `quant`) at the standard rate limit for your tier.
+This endpoint is available to [all tiers](/guides/pricing-plans) (`free`, `starter`, `pro`, `quant`) at the standard [rate limit](/guides/rate-limits) for your tier.
 
 ### Provider response fields
 
@@ -154,7 +155,7 @@ The response is a JSON object keyed by the provider's display name. Each entry c
 ```
 
 <Note>
-  `health.total_value` is denominated in the provider's native `default_currency` in minor units. `health.total_value_usd` converts that same value to USD. Both fields use minor units — divide by 100 for display.
+  `health.total_value` is denominated in the provider's native `default_currency` in minor units. `health.total_value_usd` converts that same value to USD. Both fields use [minor units](/core-concepts#prices-use-minor-units); divide by 100 for display.
 </Note>
 
 ## Using the providers parameter
@@ -165,4 +166,4 @@ The `providers` parameter is repeatable. Pass it multiple times to query several
 GET /prices?market_hash_name=AK-47+%7C+Redline+(Field-Tested)&providers=steam&providers=buff163&providers=csfloat
 ```
 
-The `meta.returned_providers` field in the response tells you which providers actually returned data for that query — it may be a subset of what you requested if a provider is down or has no listings for the item.
+The [`meta.returned_providers`](/reference/field-reference#response-envelope) field in the response tells you which providers returned data for that query. It may be a subset of what you requested if a provider has no listings for the item or is temporarily unavailable.

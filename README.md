@@ -1,6 +1,6 @@
 # CS2 Skin Price API Documentation
 
-CS2Cap is a CS2 skin price API for live prices, buy orders, sales history, and market analytics across 39 Counter-Strike 2 marketplaces, including Steam, BUFF163, Youpin, CSFloat, and Skinport. This repository contains its public Mintlify documentation, including onboarding, authentication, pricing, rate limits, endpoint references, provider coverage, error codes, and field semantics.
+CS2Cap is a CS2 skin price API for live prices, buy orders, sales history, and market analytics across 40+ Counter-Strike 2 marketplaces, including Steam, BUFF163, Youpin, CSFloat, and Skinport. This repository contains its public Mintlify documentation, including onboarding, authentication, pricing, rate limits, endpoint references, provider coverage, error codes, and field semantics.
 
 The docs are written for API consumers: developers building pricing tools, trading workflows, portfolio trackers, alerting systems, and analytics products on top of CS2Cap.
 

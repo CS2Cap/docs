@@ -1,15 +1,12 @@
 ---
 title: "Liquidity Score: Inputs and Formula Calculation"
 description: "Learn what the CS2Cap liquidity score means, what affects it, and how to use it when comparing CS2 items."
+icon: "droplet"
 ---
 
-The liquidity score answers a simple question:
+The liquidity score estimates how easily an item can be sold near its current market price, from `0` to `100`.
 
-> **How easy should it be to sell this item near its current market price?**
-
-Every item receives a score from `0` to `100`. A higher score means there is stronger evidence that the item can be sold without waiting a long time or accepting a large discount.
-
-The score does **not** predict whether an item's price will rise or fall. It also does not mean an item is cheap, expensive, popular, or a good investment.
+A higher score means stronger evidence that the item can sell without waiting long or taking a large discount. It does **not** predict whether the price will go up or down, or whether the item is a good investment.
 
 ## Reading the score
 
@@ -42,7 +39,7 @@ Completed sales are the largest part of the score. A large number of listings ca
 
 This part looks at items that are currently for sale.
 
-Only listings priced within 10% of the cheapest current listing count. An item listed far above the rest of the market does not make the item easier to sell, so it adds no points.
+Only [listings](/api-reference/prices) priced within 10% of the cheapest current listing count. An item listed far above the rest of the market does not make the item easier to sell, so it adds no points.
 
 The first few listings matter the most. As the number grows, each extra listing adds less. This part reaches its maximum at 500 competitive listings.
 
@@ -56,11 +53,11 @@ Listings older than six hours are ignored.
 
 ### Valid buy orders: 25%
 
-A listing shows what a seller wants. A buy order shows what a buyer is willing to pay right now.
+A listing shows what a seller wants. A [buy order](/api-reference/bids) shows what a buyer is willing to pay right now.
 
-The score compares buy orders with listings from the **same marketplace**. It never combines a cheap listing from one site with a high buy order from another site, because that does not represent a trade that can actually be made.
+The score compares buy orders with listings on the **same marketplace**. It never combines a cheap listing from one site with a high buy order from another site, because that does not represent a trade that can actually be made.
 
-Seller fees are deducted from the buy order before it is compared with the listing price.
+[Seller fees](/reference/providers) are deducted from the buy order before it is compared with the listing price.
 
 This part is split into:
 
@@ -81,7 +78,7 @@ Clearly broken non-Steam data, such as a buy order more than 5% above the same s
 
 Completed sales are the strongest evidence that an item is liquid.
 
-CS2Cap combines Steam sales counts with completed sales reported by supported marketplaces. It considers three time periods:
+CS2Cap combines Steam sales counts with [completed sales](/api-reference/sales) reported by [supported marketplaces](/reference/providers). It considers three time periods:
 
 - Sales during the last 24 hours provide 50% of this signal.
 - The daily average from the last 7 days provides 30%.
@@ -157,7 +154,7 @@ For example:
 - A high buyer score with low buyer depth may mean one good offer is supporting the market.
 - A low data-coverage score means the total is based on fewer independent sources.
 
-Liquidity describes how easily an item may trade today. It is not a promise that a sale will happen, and it is not a forecast of the item's future value.
+The score describes how easily an item trades today. It does not guarantee a sale or predict future price changes.
 
 ### Missing or old data
 
@@ -183,7 +180,7 @@ The five component values always add up to the total liquidity score.
 
 ### API fields
 
-Market analytics responses include the total and its component scores:
+[Market Analytics](/api-reference/market-analytics#get-/market/items) responses include the total and its component scores (also available per item on [`GET /market/items/:item_id`](/api-reference/market-analytics#get-/market/items/item_id)):
 
 ```json
 {

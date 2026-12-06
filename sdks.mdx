@@ -1,9 +1,10 @@
 ---
 title: "SDKs: Installation and Setup"
 description: "Install and configure the CS2Cap Python and TypeScript SDKs."
+icon: "cubes"
 ---
 
-Use the official SDKs when you want typed request helpers instead of building HTTP requests by hand. Both SDKs use `https://api.cs2c.app` as the default API host and authenticate with your CS2Cap API key.
+Use the official SDKs when you want typed request helpers instead of building HTTP requests by hand. Both SDKs use `https://api.cs2c.app` as the default API host and authenticate with your [CS2Cap API key](/authentication). See the [Quickstart](/quickstart) for a full walkthrough.
 
 <Note>
   You can generate an API key from the Account page after verifying your email address.
@@ -23,7 +24,7 @@ Set your API key in the environment:
 export CS2C_API_KEY="sk_your_key_here"
 ```
 
-Verify the install with a small catalog request:
+Verify the install with a small [`GET /items`](/api-reference/catalog#get-/items-—-list-items) catalog request:
 
 ```python
 import os
@@ -66,6 +67,15 @@ const response = await api.listItems({ q: "AK-47", rarityName: "Covert", limit: 
 console.log(response);
 ```
 
+For real-time price and bid updates, both SDKs include `FeedStream` (see the [Feed API reference](/api-reference/feed)). Release notes and breaking changes are tracked in the [Changelog](/changelog).
+
 ## Repositories
 
-The SDKs are published from [`CS2Cap/cs2cap-python`](https://github.com/CS2Cap/cs2cap-python) and [`CS2Cap/cs2cap-node`](https://github.com/CS2Cap/cs2cap-node).
+<CardGroup cols={2}>
+  <Card title="Python SDK" icon="python" iconType="brands" href="https://github.com/CS2Cap/cs2cap-python" horizontal>
+    CS2Cap/cs2cap-python on GitHub.
+  </Card>
+  <Card title="TypeScript SDK" icon="node-js" iconType="brands" href="https://github.com/CS2Cap/cs2cap-node" horizontal>
+    CS2Cap/cs2cap-node on GitHub.
+  </Card>
+</CardGroup>

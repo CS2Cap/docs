@@ -1,12 +1,13 @@
 ---
 title: "Catalog API: Items, Images, Providers, and FX Rates"
 description: "Search the CS2 item catalog, load image URLs and provider metadata, and fetch live FX rates for currency conversion across 200+ currencies (fiat & crypto)."
+icon: "book"
 ---
 
-The Catalog API gives you everything you need to build search interfaces, load game artwork, validate item identifiers, understand provider capabilities, and handle currency conversion.
+Look up CS2 item metadata, game artwork, marketplace details, and currency exchange rates.
 
 <Note>
-All five endpoints are available on every tier — **including free** — and shouldn't consume significant quota relative to market-data endpoints.
+All five endpoints are available on [every tier](/guides/pricing-plans), including Free, and count toward your monthly [request quota](/guides/rate-limits).
 </Note>
 ---
 
@@ -178,7 +179,7 @@ console.log(response);
 ### Response fields
 
 <ResponseField name="item_id" type="integer">
-  Unique catalog item ID. Use this value in market-data endpoint parameters that accept `item_id`.
+  Unique catalog item ID (see [Item identity](/core-concepts#item-identity)). Use this value in market-data endpoint parameters that accept `item_id`.
 </ResponseField>
 
 <ResponseField name="market_hash_name" type="string">
@@ -516,7 +517,7 @@ console.log(response);
 The response is a map keyed by the provider's display name. Each value is an object with the following fields:
 
 <ResponseField name="key" type="string">
-  Machine-readable provider key. Use this value in `providers` parameters across market-data endpoints.
+  Machine-readable [provider key](/reference/providers). Use this value in `providers` parameters across market-data endpoints.
 </ResponseField>
 
 <ResponseField name="code" type="string">
@@ -532,7 +533,7 @@ The response is a map keyed by the provider's display name. Each value is an obj
 </ResponseField>
 
 <ResponseField name="fees" type="object">
-  Fee information for this provider. All values are decimal fractions — for example, `0.025` = 2.5%. `null` means that fee type does not apply.
+  Fee information for this provider. All values are decimal fractions (for example, `0.025` = 2.5%). `null` means that fee type does not apply.
 
   <Expandable title="fee properties">
     <ResponseField name="sell_fee" type="number">
@@ -552,10 +553,10 @@ The response is a map keyed by the provider's display name. Each value is an obj
 
   <Expandable title="feature properties">
     <ResponseField name="has_buy_orders" type="boolean">
-      Whether this provider exposes buy orders (usable via the Bids API).
+      Whether this provider exposes buy orders (usable via the [Bids API](/api-reference/bids)).
     </ResponseField>
     <ResponseField name="has_recent_sales" type="boolean">
-      Whether this provider exposes recent sale history (usable via the Sales API).
+      Whether this provider exposes recent sale history (usable via the [Sales API](/api-reference/sales)).
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -580,7 +581,7 @@ The response is a map keyed by the provider's display name. Each value is an obj
       Percentage of the CS2Cap catalog covered by this provider.
     </ResponseField>
     <ResponseField name="total_value" type="integer">
-      Total market value of all active listings in the provider's native `default_currency` (minor units).
+      Total market value of all active listings in the provider's native `default_currency` ([minor units](/core-concepts#prices-use-minor-units)).
     </ResponseField>
     <ResponseField name="total_value_usd" type="integer">
       `total_value` converted to USD (minor units).
@@ -592,7 +593,7 @@ The response is a map keyed by the provider's display name. Each value is an obj
 
 ## GET /fx — FX rates
 
-Returns the current FX table with USD as the base currency. These rates power the automatic currency conversion that applies when you pass a `currency` parameter to any market-data endpoint.
+Returns the current FX table with USD as the base currency. These are the same rates used when you pass `currency` to other endpoints.
 
 **Tiers:** Free, Starter, Pro, Quant
 
@@ -665,7 +666,7 @@ The endpoint returns the exchange rate for **234 different currencies**, includi
 </ResponseField>
 
 <ResponseField name="rates" type="object">
-  Map of ISO 4217 currency codes to their exchange rate relative to USD. `USD` is always `1`. Over 200 currency codes are included in the full response — the example above is abbreviated.
+  Map of ISO 4217 currency codes to their exchange rate relative to USD. `USD` is always `1`. Over 200 currency codes are included in the full response; the example above is abbreviated.
 </ResponseField>
 
 <Tip>

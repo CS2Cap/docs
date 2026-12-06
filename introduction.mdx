@@ -1,51 +1,109 @@
 ---
-title: "CS2 Skin Price API"
-description: "CS2 skin price API for live prices, buy orders, sales history, and market analytics across 39 Counter-Strike 2 marketplaces."
+title: "Introduction: CS2 Skins Price & Market Data API"
+description: "CS2 skin price API for live prices, buy orders, sales history, and market analytics across 40+ Counter-Strike 2 marketplaces."
+icon: "house"
 ---
 
-CS2Cap is a CS2 skin price API for live prices, buy orders, sales history, and market analytics across 39 Counter-Strike 2 marketplaces, including Steam, BUFF163, Youpin, CSFloat, and Skinport. Whether you're building a trading bot, pricing dashboard, arbitrage scanner, or portfolio tracker, CS2Cap eliminates individual marketplace integrations and delivers normalized data through one base URL: `https://api.cs2c.app/v1`.
+CS2Cap aggregates Counter-Strike 2 market data from [40+ marketplaces](/reference/providers) (including Steam, BUFF163, Youpin, CSFloat, and Skinport) into one REST API at `https://api.cs2c.app/v1`.
 
-## Key capabilities
+## Capabilities
 
-| Capability | Endpoints | Description |
-| --- | --- | --- |
-| **Price data** | [`/prices`](/api-reference/prices), [`/prices/history`](/api-reference/prices#get-/prices/history-—-price-history) | Current lowest asks and historical candles across providers |
-| **Buy orders** | [`/bids`](/api-reference/bids), [`/bids/history`](/api-reference/bids#get-/bids/history-—-bid-history) | Highest buy order snapshots and buy-order history from bid-enabled marketplaces |
-| **Sales** | [`/sales`](/api-reference/sales) | Completed transaction records with price and timestamp |
-| **Candle data** | [`/prices/candles`](/api-reference/prices#get-/prices/candles-—-price-candles-ohlcv) | OHLCV candles aggregated across providers |
-| **Analytics** | [`/market/indicators`](/api-reference/market-analytics#get-/market/indicators), [`/market/arbitrage`](/api-reference/market-analytics#get-/market/arbitrage) | Technical indicators, arbitrage edges, and liquidity scores |
-| **Portfolio** | [`/portfolio`](/api-reference/portfolio) | Track holdings, import from Steam, and value in real time |
-| **FX conversion** | [`/fx`](/api-reference/catalog#get-/fx-—-fx-rates), `?currency=` param | On-the-fly currency conversion on all price fields |
-| **Item catalog** | [`/items`](/api-reference/catalog#get-/items-—-list-items), [`/providers`](/api-reference/catalog#get-/providers-—-list-providers) | Item identity, metadata, phase, wear, and provider details |
+### Live market data and feeds
+
+<CardGroup cols={2}>
+  <Card title="Prices" icon="tag" href="/api-reference/prices">
+    Cheapest prices and counts across 40+ marketplaces (5 min. freshness), with 100-item batching and full-catalog snapshots.
+  </Card>
+  <Card title="Buy orders" icon="arrow-up" href="/api-reference/bids">
+    Highest bids and order counts across all eligible marketplaces, with 100-item batching and full-catalog snapshots.
+  </Card>
+  <Card title="Real-time SSE feeds" icon="satellite-dish" href="/api-reference/feed">
+    Server-Sent Events pushing added, updated, and removed listings or bids as providers refresh, with typed `FeedStream` clients in the SDKs.
+  </Card>
+  <Card title="Completed sales" icon="receipt" href="/api-reference/sales">
+    Recent transactions across 7 marketplaces, filterable by float range, paint seed, stickers, and charms, with inspect links and screenshots.
+  </Card>
+</CardGroup>
+
+### History and analytics
+
+<CardGroup cols={2}>
+  <Card title="OHLCV candles" icon="chart-column" href="/api-reference/prices#get-/prices/candles-—-price-candles-ohlcv">
+    Cross-provider composite candles at `5m` (7d), `1h` (30d), and `1d` (365d) intervals with optional forward-fill.
+  </Card>
+  <Card title="Price & bid history" icon="clock-rotate-left" href="/api-reference/prices#get-/prices/history-—-price-history">
+    Per-provider change logs (35d raw, then hourly/daily buckets) with cursor pagination and `delisted_at` timestamps on price history.
+  </Card>
+  <Card title="Long-horizon charts" icon="arrow-trend-up" href="/api-reference/market-analytics#get-/market/history/chart">
+    Per-provider daily closing prices going back to 2013 for Steam, with optional defunct-provider series.
+  </Card>
+  <Card title="Item analytics" icon="chart-line" href="/api-reference/market-analytics#get-/market/items">
+    Market-wide and per-item snapshots with best ask/bid, reference price, 24h/7d/30d changes, market cap, provider depth, and liquidity scores.
+  </Card>
+  <Card title="Arbitrage & indicators" icon="magnifying-glass-chart" href="/api-reference/market-analytics#get-/market/arbitrage">
+    Fee-adjusted cross-market arbitrage edges, technical indicators (RSI, MACD, SMA/EMA, Bollinger Bands, ATR, VWAP, OBV), and category market cap indexes.
+  </Card>
+  <Card title="Liquidity score" icon="droplet" href="/guides/liquidity-score">
+    0–100 tradability score and component breakdown across sales volume, valid buy orders, listing depth, pricing consistency, and coverage.
+  </Card>
+</CardGroup>
+
+### Portfolio and Steam inventory
+
+<CardGroup cols={2}>
+  <Card title="Portfolios & P&L ledger" icon="briefcase" href="/api-reference/portfolio">
+    Stateless basket valuation or saved portfolios with Steam/CSV import, buy/sell transactions, CSV export, and daily historical valuation.
+  </Card>
+  <Card title="Live Steam inventory" icon="box-open" href="/api-reference/inventory">
+    Uncached live inventory lookups for your linked Steam account or any public Steam64 ID or vanity URL, with floats, seeds, stickers, charms, and inspect links.
+  </Card>
+</CardGroup>
+
+### Catalog, artwork, and FX
+
+<CardGroup cols={2}>
+  <Card title="Item catalog" icon="book" href="/api-reference/catalog#get-/items-—-list-items">
+    Canonical item IDs, phases, wear ranges, collections, crates, rarity, and filter metadata across the CS2 catalog.
+  </Card>
+  <Card title="Providers" icon="store" href="/api-reference/catalog#get-/providers-—-list-providers">
+    Live marketplace health, fee structures, feature flags, and catalog coverage across 40+ marketplaces.
+  </Card>
+  <Card title="CDN artwork" icon="images" href="/api-reference/catalog#get-/images-—-image-directory">
+    Name-keyed directory of CS2 game images hosted on the CS2Cap CDN in `png` or `webp`.
+  </Card>
+  <Card title="FX conversion" icon="coins" href="/api-reference/catalog#get-/fx-—-fx-rates">
+    On-the-fly `?currency=` conversion across 230+ fiat and crypto currencies, in integer minor units plus adaptive decimal strings for crypto.
+  </Card>
+</CardGroup>
 
 ## Tiers
 
-CS2Cap offers four tiers. All tiers use the same endpoints and authentication model — tier determines your rate limits, monthly quota, and which endpoints are accessible.
+[All four tiers](/guides/pricing-plans) use the same [Bearer-token authentication](/authentication) and response formats. Your tier sets [rate limits](/guides/rate-limits), monthly request quota, and endpoint access.
 
 | Tier | Requests/min | Requests/month | Notes |
 | --- | --- | --- | --- |
-| **Free** | 20 | 1,000 | Prices endpoint only |
-| **Starter** | 40 | 50,000 | Prices, bids, and 100-item batch lookups |
-| **Pro** | 100 | 500,000 | Prices, bids, sales, portfolio |
-| **Quant** | 300 | 1,000,000 | All endpoints including analytics |
+| **Free** | 20 | 1,000 | Current prices, 30d daily candles, catalog, portfolio |
+| **Starter** | 40 | 50,000 | Adds bids and 100-item batch lookups |
+| **Pro** | 100 | 500,000 | Adds sales, 35d raw history, snapshots, and item analytics |
+| **Quant** | 300 | 1,000,000 | All endpoints including arbitrage, indicators, feeds, and webhooks |
 
 <Note>
-  Starter includes current prices and bids for known item sets. Sales, raw history, market analytics, listing URLs, and NDJSON snapshots require Pro or Quant where applicable.
+  Free includes current prices, 30-day daily candles, catalog, and portfolio endpoints. Starter adds bids and 100-item batch lookups. Sales, raw history, market analytics, listing URLs, and NDJSON snapshots require Pro or Quant. See [Pricing & Plans](/guides/pricing-plans) for the full breakdown.
 </Note>
 
 ## Where to go next
 
 <CardGroup cols={2}>
-  <Card title="Quickstart" icon="bolt" href="/quickstart">
-    Make your first API call in under 5 minutes with cURL, Python, or JavaScript.
+  <Card title="Quickstart" icon="bolt" href="/quickstart" horizontal>
+    Send your first API request with cURL, Python, or TypeScript.
   </Card>
-  <Card title="Authentication" icon="key" href="/authentication">
-    Get your API key and learn how to authenticate every request.
+  <Card title="Authentication" icon="key" href="/authentication" horizontal>
+    Generate an API key and pass it in the Authorization header.
   </Card>
-  <Card title="API Reference" icon="code" href="/api-reference/overview">
-    Explore all endpoints: prices, bids, sales, analytics, and more.
+  <Card title="API Reference" icon="code" href="/api-reference/overview" horizontal>
+    Endpoints for prices, bids, sales, feeds, catalog, analytics, and portfolios.
   </Card>
-  <Card title="Pricing & Plans" icon="credit-card" href="/guides/pricing-plans">
+  <Card title="Pricing & Plans" icon="credit-card" href="/guides/pricing-plans" horizontal>
     Compare Free, Starter, Pro, and Quant tiers by endpoint access and quotas.
   </Card>
 </CardGroup>

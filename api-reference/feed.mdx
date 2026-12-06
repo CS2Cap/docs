@@ -1,15 +1,16 @@
 ---
 title: "Feed API: Real-Time Price and Bid Changes"
 description: "Subscribe to a Server-Sent Events stream of price and bid changes as marketplace providers refresh, with a reconnect recipe for picking up where you left off."
+icon: "satellite-dish"
 ---
 
 The Feed API pushes item-level price and bid changes to you as they're detected, over a Server-Sent Events (SSE) connection, so you don't have to poll [`GET /prices`](/api-reference/prices) or [`GET /bids`](/api-reference/bids) on a timer.
 
 <Warning>
-  **Event cadence follows provider scrape cadence, not ticks.** Each provider is re-scraped on its own interval (typically every few minutes), and an event only fires when that scrape detects a change. This is not a tick-by-tick order-book feed — expect bursts of events after each provider refresh, not a steady stream.
+  **Events follow marketplace refresh intervals.** Marketplaces refresh every few minutes, and an event fires only when a change is detected. Expect batches of events after each refresh rather than a continuous stream.
 </Warning>
 
-Delivery is fire-and-forget: there is no event history and nothing is buffered while you're disconnected. If your connection drops, re-fetch current state from `/prices` or `/bids` before reconnecting to the feed — see [Reconnecting](#reconnecting) below.
+Events are live-only and are not stored after a disconnect. If your connection drops, fetch current prices or bids before reconnecting (see [Reconnecting](#reconnecting)).
 
 ---
 
@@ -17,7 +18,7 @@ Delivery is fire-and-forget: there is no event history and nothing is buffered w
 
 Opens an SSE stream of price changes across the providers you subscribe to.
 
-**Tiers:** Quant
+**Tiers:** [Quant](/guides/pricing-plans)
 
 <CodeGroup>
 
@@ -30,7 +31,7 @@ curl -N -sS \
 ```javascript Browser (EventSource)
 // EventSource can't send an Authorization header directly. Proxy the request
 // through your own backend, or pass a scoped token as a query param if your
-// deployment supports it — do not embed a raw API key in client-side code.
+// deployment supports it. Do not embed a raw API key in client-side code.
 const source = new EventSource(
   "https://api.cs2c.app/v1/feed/prices?providers=steam&providers=csfloat&item_ids=17464",
 );
@@ -88,7 +89,7 @@ for await (const event of feed.streamPrices({
 </CodeGroup>
 
 <Note>
-  `FeedStream` opens one connection per call and yields events as they arrive.
+  `FeedStream` (from the official [SDKs](/sdks)) opens one connection per call and yields events as they arrive.
   Leaving the loop closes the connection. Heartbeat comments are consumed for you, so
   every value you receive is a real event: `ready` first, then `prices.changed`.
 </Note>
@@ -96,18 +97,18 @@ for await (const event of feed.streamPrices({
 ### Query parameters
 
 <ParamField query="providers" type="string[]">
-  Providers to stream. Repeat the parameter to pass more than one: `providers=steam&providers=csfloat`. Omit to stream all providers. Uses the same provider keys as [`GET /prices`](/api-reference/prices#get-/prices-—-list-prices).
+  [Providers](/reference/providers) to stream. Repeat the parameter to pass more than one: `providers=steam&providers=csfloat`. Omit to stream all providers. Uses the same provider keys as [`GET /prices`](/api-reference/prices#get-/prices-—-list-prices).
 </ParamField>
 
 <ParamField query="item_ids" type="integer[]">
-  Optional exact catalog `item_id` filter, repeatable: `item_ids=17464&item_ids=17465`. Uses the same IDs as [`GET /prices`](/api-reference/prices).
+  Optional exact catalog [`item_id`](/api-reference/catalog#get-/items-—-list-items) filter, repeatable: `item_ids=17464&item_ids=17465`. Uses the same IDs as [`GET /prices`](/api-reference/prices).
 </ParamField>
 
 <ParamField query="market_hash_names" type="string[]">
   Optional `market_hash_name` filter, repeatable: `market_hash_names=AK-47%20%7C%20Redline%20(Field-Tested)`.
 </ParamField>
 
-The two filters are a **union** — an item is streamed if either parameter names it — and their combined length is capped at 100 values. Omit both to receive changes for every item on the selected providers. See [Limits](#limits).
+The two filters are a **union** (an item matches if either parameter names it), up to 100 values combined. Omit both to receive changes for every item on the selected providers. See [Limits](#limits).
 
 <Note>
   **Prefer `item_ids` for phased items.** Doppler, Gamma Doppler, and other phased finishes all share a single `market_hash_name`.
@@ -145,13 +146,13 @@ The two filters are a **union** — an item is streamed if either parameter name
 
   <Expandable title="item properties">
     <ResponseField name="item_id" type="integer">
-      Exact catalog item ID. Unique per phase, so this is the field to key your local state on — `market_hash_name` alone is ambiguous for phased items.
+      Exact catalog item ID. Key local state on `item_id`, because phased items share a single `market_hash_name`.
     </ResponseField>
     <ResponseField name="market_hash_name" type="string">
       Full item name. Shared across every phase of a phased item.
     </ResponseField>
     <ResponseField name="price" type="integer">
-      Lowest ask in USD minor units (`2550` = `$25.50`). `null` when `change` is `removed`.
+      Lowest ask in [USD minor units](/core-concepts#prices-use-minor-units) (`2550` = `$25.50`). `null` when `change` is `removed`.
     </ResponseField>
     <ResponseField name="qty" type="integer">
       Listing count at or near the lowest ask. `0` when `change` is `removed`.
@@ -166,36 +167,34 @@ The two filters are a **union** — an item is streamed if either parameter name
 </ResponseField>
 
 <ResponseField name="heartbeat" type="comment">
-  A `: ping` comment line sent roughly every 20 seconds while the stream is idle, so you can detect a dead connection without waiting on a TCP timeout. This is a raw SSE comment, not a named event — most SSE clients surface it only as a no-op keepalive.
+  A `: ping` SSE comment sent roughly every 20 seconds while idle so clients can tell the connection is still open. Most SSE clients ignore comments automatically.
 </ResponseField>
 
 ### Reconnecting
 
-The feed has no replay buffer, so a disconnect always means you may have missed changes. On every reconnect:
+Events missed while disconnected are not re-sent. On every reconnect:
 
-1. Fetch current state from [`GET /prices`](/api-reference/prices#get-/prices-—-list-prices) (or `/bids` for the bids feed) for the providers/items you care about.
+1. Fetch current prices from [`GET /prices`](/api-reference/prices#get-/prices-—-list-prices) (or [`GET /bids`](/api-reference/bids) for the bids feed) for the providers and items you track.
 2. Open a new feed connection.
-3. Apply feed events on top of that fresh snapshot going forward.
-
-Don't try to diff against your last-seen event — there's no ordering or sequence guarantee across a reconnect, only within a single open connection.
+3. Apply new events on top of that snapshot going forward.
 
 ### Limits
 
 | Limit | Value | Notes |
 | --- | --- | --- |
-| Item filter size | 100 | `item_ids` and `market_hash_names` counted together, across all repeats |
-| Concurrent connections per API key | 2 | Best-effort — simultaneous connects can briefly exceed this by one |
+| Item filter size | 100 | `item_ids` and `market_hash_names` counted together across repeats |
+| Concurrent connections per API key | 2 | Shared across `/feed/prices` and `/feed/bids` |
 | Heartbeat interval | ~20s | `: ping` comment while idle |
 
 <Note>
-  The concurrent-connection cap is enforced per API key, not per IP or session. If you need more than 2 concurrent feed connections (for example, separate processes for prices and bids), use separate API keys or consolidate into fewer, broader-scoped connections.
+  The concurrent-connection cap applies per API key, not per IP or session. If you need more than 2 open feed connections, use separate API keys or combine filters into fewer connections.
 </Note>
 
 ### Possible errors
 
-- `503 SERVICE_UNAVAILABLE` — the feed is temporarily disabled or its backing store is unreachable. Retry with backoff.
-- `422 VALIDATION_ERROR` — `item_ids` and `market_hash_names` exceed 100 values combined, an `item_ids` value is not an integer, or an unknown provider key was passed.
-- `429 RATE_LIMIT_FEED_CONNECTIONS_EXCEEDED` — you already have the maximum concurrent feed connections open for this API key. Check the `Retry-After` header, close an existing connection, or wait it out.
+- `503 SERVICE_UNAVAILABLE`: the feed is currently disabled or temporarily unavailable. Retry after a short delay.
+- `422 VALIDATION_ERROR`: `item_ids` and `market_hash_names` exceed 100 values combined, an `item_ids` value is not an integer, or an unknown provider key was passed.
+- `429 RATE_LIMIT_FEED_CONNECTIONS_EXCEEDED`: you already have the maximum concurrent feed connections open for this API key. Check the `Retry-After` header, close an existing connection, or wait it out.
 
 See the [error codes reference](/reference/error-codes) for the full list.
 
@@ -203,9 +202,9 @@ See the [error codes reference](/reference/error-codes) for the full list.
 
 ## GET /feed/bids — Stream bid changes
 
-Opens an SSE stream of buy-order (bid) changes across the providers you subscribe to. Where `/feed/prices` tracks the cheapest listing, this tracks the **best standing offer to buy** — use the two together to watch a spread live.
+Opens an SSE stream of highest buy-order changes across the subscribed providers. Pair it with [`/feed/prices`](/api-reference/feed#get-/feed/prices-—-stream-price-changes) to track ask/bid spreads.
 
-**Tiers:** Quant
+**Tiers:** [Quant](/guides/pricing-plans)
 
 <CodeGroup>
 
@@ -218,7 +217,7 @@ curl -N -sS \
 ```javascript Browser (EventSource)
 // EventSource can't send an Authorization header directly. Proxy the request
 // through your own backend, or pass a scoped token as a query param if your
-// deployment supports it — do not embed a raw API key in client-side code.
+// deployment supports it. Do not embed a raw API key in client-side code.
 const source = new EventSource(
   "https://api.cs2c.app/v1/feed/bids?providers=steam&providers=buff163&item_ids=17464",
 );
@@ -237,11 +236,11 @@ source.addEventListener("bids.changed", (event) => {
 
 </CodeGroup>
 
-From the SDKs, use `feed.stream_bids(...)` (Python) or `feed.streamBids({...})` (TypeScript). They take the same arguments and yield the same event shape as the price feed shown above, carrying `bids.changed` instead of `prices.changed`.
+From the [SDKs](/sdks), use `feed.stream_bids(...)` (Python) or `feed.streamBids({...})` (TypeScript). They take the same arguments and yield the same event shape as the price feed shown above, carrying `bids.changed` instead of `prices.changed`.
 
 ### Query parameters
 
-Identical to [`/feed/prices`](#query-parameters): `providers`, `item_ids`, and `market_hash_names`, all repeatable. `item_ids` and `market_hash_names` are a union capped at 100 values combined, and the same phased-item advice applies — prefer `item_ids`, since one `market_hash_name` covers every Doppler phase.
+Same parameters as [`/feed/prices`](#query-parameters): repeatable `providers`, `item_ids`, and `market_hash_names` (union capped at 100 combined values). Prefer `item_ids` for phased items.
 
 ### Event catalog
 
@@ -275,44 +274,44 @@ Identical to [`/feed/prices`](#query-parameters): `providers`, `item_ids`, and `
 
   <Expandable title="item properties">
     <ResponseField name="item_id" type="integer">
-      Exact catalog item ID. Unique per phase — key your local state on this, not on `market_hash_name`.
+      Exact catalog item ID. Unique per phase; key local state on `item_id`.
     </ResponseField>
     <ResponseField name="market_hash_name" type="string">
       Full item name. Shared across every phase of a phased item.
     </ResponseField>
     <ResponseField name="price" type="integer">
-      **Highest bid** on this provider, in USD minor units (`2310` = `$23.10`). This is the top of the buy side, not the lowest ask. `null` when `change` is `removed`.
+      Highest buy order on this provider in USD minor units (`2310` = `$23.10`), or `null` when `change` is `removed`.
     </ResponseField>
     <ResponseField name="qty" type="integer">
-      **Number of open buy orders** at that bid — order count, not the listing count `/feed/prices` reports in the same field. `0` when `change` is `removed`.
+      Number of open buy orders at that bid, or `0` when `change` is `removed`.
     </ResponseField>
     <ResponseField name="phase" type="string">
       Doppler phase, or `null` for non-phased items.
     </ResponseField>
     <ResponseField name="change" type="string">
-      One of `added`, `updated`, `removed`. `removed` fires when a provider stops reporting any bid for the item — it means "no known buy side here", not "someone cancelled one order".
+      One of `added`, `updated`, `removed`. `removed` means the provider no longer reports any active buy order for the item.
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 <ResponseField name="heartbeat" type="comment">
-  A `: ping` comment line roughly every 20 seconds while the stream is idle, exactly as on the prices feed.
+  A `: ping` SSE comment sent roughly every 20 seconds while idle, as on the prices feed.
 </ResponseField>
 
 ### Reconnecting
 
-Same rule, different resync endpoint: on every reconnect, fetch current state from [`GET /bids`](/api-reference/bids) for the providers and items you care about, open a new connection, and apply events on top of that snapshot. There is no replay buffer and no cross-reconnect ordering guarantee.
+On every reconnect, fetch current bids from [`GET /bids`](/api-reference/bids) for your providers and items, open a new connection, and apply new events on top of that snapshot. Events missed while disconnected are not re-sent.
 
-If you run both feeds, resync **both** — a disconnect drops price and bid events alike, and a stale bid against a fresh ask is a spread that never existed.
+If you subscribe to both feeds, refresh both snapshots after a disconnect so asks and bids stay aligned.
 
 ### Limits
 
 <Warning>
-  **The concurrent-connection cap is shared between the two feeds.** Slots are counted per API key across `/feed/prices` and `/feed/bids` together, so one connection to each already uses both of your 2 slots. A third connect returns `429` until one closes or its slot expires.
+  **The concurrent-connection cap is shared between the two feeds.** Connections are counted per API key across `/feed/prices` and `/feed/bids` together, so one connection to each already uses both of your 2 allowed connections. A third connection returns `429` until one closes.
 </Warning>
 
 Otherwise identical to the prices feed: 100 filter values combined, ~20s heartbeat. See [Limits](#limits) above.
 
 ### Possible errors
 
-The same three as `/feed/prices` — `503 SERVICE_UNAVAILABLE`, `422 VALIDATION_ERROR`, and `429 RATE_LIMIT_FEED_CONNECTIONS_EXCEEDED`. See [Possible errors](#possible-errors) above for what each means and how to respond.
+The same three as `/feed/prices`: `503 SERVICE_UNAVAILABLE`, `422 VALIDATION_ERROR`, and `429 RATE_LIMIT_FEED_CONNECTIONS_EXCEEDED`. See [Possible errors](#possible-errors) above for details.

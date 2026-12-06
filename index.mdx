@@ -1,54 +1,52 @@
 ---
 title: "CS2 Skin Price API Documentation"
-description: "CS2 skin price API for live prices, buy orders, sales history, and market analytics across 39 Counter-Strike 2 marketplaces."
+description: "CS2 skin price API for live prices, buy orders, sales history, and market analytics across 40+ Counter-Strike 2 marketplaces."
 ---
 
-CS2Cap is a CS2 skin price API for live prices, buy orders, sales history, and market analytics across 39 Counter-Strike 2 marketplaces, including Steam, BUFF163, Youpin, CSFloat, and Skinport. Whether you're building a trading bot, pricing tool, or portfolio tracker, CS2Cap normalizes the marketplace data behind one REST API.
+CS2Cap provides normalized CS2 prices, buy orders, sales history, and market analytics from [40+ marketplaces](/reference/providers) (including Steam, BUFF163, Youpin, CSFloat, and Skinport) through a single [REST API](/api-reference/overview).
 
 <CardGroup cols={2}>
   <Card title="Quickstart" icon="bolt" href="/quickstart">
-    Make your first API call in under 5 minutes with cURL, Python, or JavaScript.
+    Send your first API request with cURL, Python, or TypeScript.
   </Card>
   <Card title="Authentication" icon="key" href="/authentication">
-    Get your API key and learn how to authenticate every request.
+    Generate an API key and pass it in the Authorization header.
   </Card>
   <Card title="API Reference" icon="code" href="/api-reference/overview">
-    Explore all endpoints: prices, bids, sales, analytics, and more.
+    Endpoints for prices, bids, sales, feeds, catalog, analytics, and portfolios.
   </Card>
   <Card title="Pricing & Plans" icon="credit-card" href="/guides/pricing-plans">
     Compare Free, Starter, Pro, and Quant tiers by endpoint access and quotas.
   </Card>
 </CardGroup>
 
-## What you can build
-
-CS2Cap powers a wide range of CS2 applications:
+## Core surfaces
 
 <CardGroup cols={2}>
   <Card title="Price Aggregation" icon="chart-line" href="/api-reference/prices">
-    Query lowest asks across all providers at once with 5–10 minute data freshness.
+    Query lowest asks across 40+ providers, refreshed every 5–10 minutes.
   </Card>
   <Card title="Buy Order Tracking" icon="arrow-up" href="/api-reference/bids">
-    Monitor highest buy orders across 11 buy-order-enabled marketplaces.
+    Query highest buy orders across 12 buy-order marketplaces.
   </Card>
   <Card title="Market Analytics" icon="magnifying-glass-chart" href="/api-reference/market-analytics">
     Arbitrage scanning, technical indicators, and market cap indexes for Quant users.
   </Card>
   <Card title="Portfolio Management" icon="briefcase" href="/api-reference/portfolio">
-    Track holdings, import from Steam, record transactions, and value portfolios in real time.
+    Track holdings, import Steam inventories, record transactions, and value portfolios at current market prices.
   </Card>
 </CardGroup>
 
-## Get started in 3 steps
+## Getting started
 
 <Steps>
   <Step title="Create an account">
-    Sign up at [cs2cap.com](https://cs2cap.com?utm_source=docs&utm_medium=referral&utm_campaign=docs), verify your email address, and generate your API key from the Account page.
+    Sign up at [cs2cap.com](https://cs2cap.com?utm_source=docs&utm_medium=referral&utm_campaign=docs), verify your email address, and generate your [API key](/authentication) from the Account page.
   </Step>
   <Step title="Make your first request">
-    Pass your key in the `Authorization: Bearer` header and query [`/prices`](/api-reference/prices) to get live prices for any CS2 item.
+    Pass your key in the [`Authorization: Bearer`](/authentication) header and query [`/prices`](/api-reference/prices) to get live prices for any CS2 item.
   </Step>
   <Step title="Explore the API">
-    Browse the [API Reference](/api-reference/overview) to discover endpoints for bids, sales, portfolio management, and advanced analytics.
+    See the [API Reference](/api-reference/overview) for bids, sales, streaming feeds, portfolios, and analytics.
   </Step>
 </Steps>

@@ -1,15 +1,16 @@
 ---
 title: "Steam Inventory API: Fetch Your CS2 Items"
 description: "Fetch your linked Steam CS2 inventory or look up any player's public inventory by Steam64ID or vanity URL. Data is fetched live and never stored."
+icon: "box-open"
 ---
 
-The Steam Inventory API lets you retrieve live CS2 inventory data directly from Steam. You can fetch your own inventory using your linked Steam account, or look up any player's public inventory by their Steam64 ID or vanity URL. Inventory data is fetched live on every request and is never stored by CS2Cap.
+The Steam Inventory API lets you retrieve live CS2 inventory data directly from Steam. You can fetch your own inventory using your [linked Steam account](/authentication), or look up any player's public inventory by their Steam64 ID or vanity URL. Inventory data is fetched live on every request and is never stored by CS2Cap.
 
 ## GET /inventory/steam
 
-Returns the authenticated user's live CS2 inventory from Steam. A linked Steam account is required — connect yours in your account settings before calling this endpoint.
+Returns the authenticated user's live CS2 inventory from Steam. Connect a Steam account in your account settings before calling this endpoint.
 
-**Auth:** Bearer token + linked Steam account 
+**Auth:** [Bearer token](/authentication) + linked Steam account
 
 <CodeGroup>
 
@@ -131,7 +132,7 @@ console.log(response);
 </ResponseField>
 
 <Note>
-  This endpoint fetches live data on each call. Nothing is persisted by CS2Cap. `stickers` and `charms` may be `null` when an item has none applied.
+  This endpoint fetches live data on each call without saving items to your account. Use [`POST /portfolio/:id/import`](/api-reference/portfolio#post-/portfolio/id/import) to save items into a portfolio (see the [Portfolio guide](/guides/portfolio)). `stickers` and `charms` may be `null` when an item has none applied.
 </Note>
 
 ---
@@ -207,4 +208,4 @@ console.log(response);
 }
 ```
 
-The response format is identical to `GET /inventory/steam`. See that endpoint's response field definitions above.
+The response format is identical to [`GET /inventory/steam`](#get-/inventory/steam). See that endpoint's response field definitions above.
