@@ -144,18 +144,27 @@ console.log(response);
         {
           "name": "Sticker | zevy | Budapest 2025",
           "slot": 2,
-          "wear": 0.74
+          "wear": 0.74,
+          "offset_x": -0.0327,
+          "offset_y": 0.0043,
+          "rotation": -126.0
         },
         {
           "name": "Sticker | zont1x | Budapest 2025",
           "slot": 0,
-          "wear": 0.73
+          "wear": 0.73,
+          "offset_x": null,
+          "offset_y": null,
+          "rotation": null
         }
       ],
       "charms": [
         {
           "name": "Charm | Semi-Precious",
-          "pattern_id": 66122
+          "pattern_id": 66122,
+          "offset_x": 24.81,
+          "offset_y": 0.33,
+          "offset_z": 3.57
         }
       ],
       "inspect": {
@@ -178,13 +187,16 @@ console.log(response);
       "charms": [
         {
           "name": "Charm | Semi-Precious",
-          "pattern_id": 79972
+          "pattern_id": 79972,
+          "offset_x": null,
+          "offset_y": null,
+          "offset_z": null
         }
       ],
       "inspect": {
         "in_game": "steam://rungame/730/76561202255233023/+csgo_econ_action_preview%20...",
-        "screenshot_front": "https://spect.fp.ps.netease.com/file/69aadbc88046f513e7f7de78TiWERWCN07",
-        "screenshot_back": "https://spect.fp.ps.netease.com/file/69aadbc88046f513e7f7de78TiWERWCN07"
+        "screenshot_front": "https://spect.fp.ps.netease.com/file/69aadbc88046f513e7f7de78TiWERWCN07?fop=imageView/4/x/0/y/100/w/2560/h/1300/f/jpeg/q/75",
+        "screenshot_back": "https://spect.fp.ps.netease.com/file/69aadbc88046f513e7f7de78TiWERWCN07?fop=imageView/4/x/0/y/1400/w/2560/h/1300/f/jpeg/q/75"
       }
     }
   ],
@@ -250,6 +262,15 @@ console.log(response);
     <ResponseField name="wear" type="number">
       Sticker wear value from 0 (pristine) to 1 (fully worn).
     </ResponseField>
+    <ResponseField name="offset_x" type="number">
+      Horizontal placement offset. `null` when the sticker sits in its default position or the source does not report placement.
+    </ResponseField>
+    <ResponseField name="offset_y" type="number">
+      Vertical placement offset. `null` when the sticker sits in its default position or the source does not report placement.
+    </ResponseField>
+    <ResponseField name="rotation" type="number">
+      Rotation in degrees. `null` when the sticker is not rotated or the source does not report it.
+    </ResponseField>
   </Expandable>
 </ResponseField>
 
@@ -262,6 +283,15 @@ console.log(response);
     </ResponseField>
     <ResponseField name="pattern_id" type="integer">
       Charm pattern identifier.
+    </ResponseField>
+    <ResponseField name="offset_x" type="number">
+      Attachment offset on the X axis. `null` when the source does not report it.
+    </ResponseField>
+    <ResponseField name="offset_y" type="number">
+      Attachment offset on the Y axis. `null` when the source does not report it.
+    </ResponseField>
+    <ResponseField name="offset_z" type="number">
+      Attachment offset on the Z axis. Charms have no rotation. `null` when the source does not report it.
     </ResponseField>
   </Expandable>
 </ResponseField>

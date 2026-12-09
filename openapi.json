@@ -13192,6 +13192,69 @@
         "title": "PhaseName",
         "description": "Doppler and other item phases - single definition."
       },
+      "PlacedCharmInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Display name for this entity."
+          },
+          "pattern_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pattern Id",
+            "description": "Pattern identifier for the charm, when available."
+          },
+          "offset_x": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset X",
+            "description": "Charm attachment offset on the X axis; null when not reported."
+          },
+          "offset_y": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset Y",
+            "description": "Charm attachment offset on the Y axis; null when not reported."
+          },
+          "offset_z": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset Z",
+            "description": "Charm attachment offset on the Z axis; null when not reported."
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "PlacedCharmInfo",
+        "description": "A charm on a sold item, with its position on the weapon when the provider reports it."
+      },
       "PlacedStickerInfo": {
         "properties": {
           "name": {
@@ -13259,7 +13322,7 @@
           "slot"
         ],
         "title": "PlacedStickerInfo",
-        "description": "A sticker on an owned asset, with its custom placement when the owner set one."
+        "description": "A sticker with its custom placement, when one was set."
       },
       "PortfolioAddItemRequest": {
         "properties": {
@@ -15300,7 +15363,7 @@
             "anyOf": [
               {
                 "items": {
-                  "$ref": "#/components/schemas/StickerInfo"
+                  "$ref": "#/components/schemas/PlacedStickerInfo"
                 },
                 "type": "array"
               },
@@ -15309,13 +15372,13 @@
               }
             ],
             "title": "Stickers",
-            "description": "Sticker metadata attached to the item, when available."
+            "description": "Stickers applied to the item, with their placement when available."
           },
           "charms": {
             "anyOf": [
               {
                 "items": {
-                  "$ref": "#/components/schemas/CharmInfo"
+                  "$ref": "#/components/schemas/PlacedCharmInfo"
                 },
                 "type": "array"
               },
@@ -15324,7 +15387,7 @@
               }
             ],
             "title": "Charms",
-            "description": "Charm/keychain metadata attached to the item, when available."
+            "description": "Charms/keychains attached to the item, with their position when available."
           },
           "inspect": {
             "anyOf": [
