@@ -550,7 +550,7 @@ This endpoint takes no query parameters.
 ```
 
 <ResponseField name="data.items[].summary.best_ask_usd" type="string">
-  Decimal string best ask in USD across providers with active listings: the lowest, except that when three or more providers quote, a lowest ask more than 20% under the next one is skipped for that next one. For every provider's own lowest ask, use [`GET /prices`](/api-reference/prices#get-/prices-—-list-prices).
+  Decimal string best ask in USD across providers with active listings: the lowest, except that when three or more providers quote, a lowest ask more than 20% under the next one is skipped for that next one if its provider has fewer listings than a provider at that next price. For every provider's own lowest ask, use [`GET /prices`](/api-reference/prices#get-/prices-—-list-prices).
 </ResponseField>
 
 <ResponseField name="data.items[].summary.best_ask_provider" type="string">

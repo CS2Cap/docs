@@ -8,7 +8,7 @@ This changelog tracks public API, documentation, and platform changes that affec
 
 ## 2026-12 — Best ask skips a lone stray listing
 
-`summary.best_ask_usd` on [`GET /v1/market/items`](/api-reference/market-analytics) and the single-item endpoint is no longer always the lowest ask. When three or more providers quote an item, a lowest ask more than 20% under the next one is skipped for that next one, so one stray listing does not set the item's price. `summary.marketcap` follows it.
+`summary.best_ask_usd` on [`GET /v1/market/items`](/api-reference/market-analytics) and the single-item endpoint is no longer always the lowest ask. When three or more providers quote an item, a lowest ask more than 20% under the next one is skipped for that next one if its provider has fewer listings than a provider at that next price, so one stray listing does not set the item's price. `summary.marketcap` follows it.
 
 - `summary.best_ask_provider` and `summary.best_bid_provider` name the providers quoting `best_ask_usd` and `best_bid_usd`.
 - `summary.best_bid_usd` also leaves out a bid at or above twice `best_ask_usd`.

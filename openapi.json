@@ -12705,7 +12705,7 @@
               }
             ],
             "title": "Best Ask Usd",
-            "description": "Guarded lowest ask across marketplaces in USD major units (skips a lone cheapest ask >20% below the next market when 3+ markets quote)."
+            "description": "Best ask across marketplaces in USD major units: the lowest, except a lone cheapest ask >20% below the next market (3+ markets quoting) from a market with fewer listings than the markets at that next price."
           },
           "best_ask_provider": {
             "anyOf": [
