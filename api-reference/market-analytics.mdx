@@ -550,7 +550,11 @@ This endpoint takes no query parameters.
 ```
 
 <ResponseField name="data.items[].summary.best_ask_usd" type="string">
-  Decimal string lowest ask in USD across providers with active listings: the cheapest place to buy.
+  Decimal string best ask in USD across providers with active listings: the lowest, except that when three or more providers quote, a lowest ask more than 20% under the next one is skipped for that next one. For every provider's own lowest ask, use [`GET /prices`](/api-reference/prices#get-/prices-—-list-prices).
+</ResponseField>
+
+<ResponseField name="data.items[].summary.best_ask_provider" type="string">
+  Key of the provider quoting `best_ask_usd`. `null` when the item has no active listing.
 </ResponseField>
 
 <ResponseField name="data.items[].summary.reference_price_usd" type="string">
@@ -558,7 +562,11 @@ This endpoint takes no query parameters.
 </ResponseField>
 
 <ResponseField name="data.items[].summary.best_bid_usd" type="string">
-  Decimal string highest eligible bid in USD across supported buy-order providers. Same-provider bids greater than or equal to the current ask are excluded; providers without a current ask remain eligible. The value can still exceed `best_ask_usd` when the winning bid and ask come from different providers.
+  Decimal string highest eligible bid in USD across supported buy-order providers. Same-provider bids greater than or equal to the current ask are excluded; providers without a current ask remain eligible, and a bid at or above twice `best_ask_usd` is excluded. The value can still exceed `best_ask_usd` when the winning bid and ask come from different providers.
+</ResponseField>
+
+<ResponseField name="data.items[].summary.best_bid_provider" type="string">
+  Key of the provider quoting `best_bid_usd`. `null` when the item has no eligible bid.
 </ResponseField>
 
 <ResponseField name="data.items[].summary.marketcap" type="string">

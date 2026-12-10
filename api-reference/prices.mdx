@@ -702,6 +702,10 @@ console.log(response);
   Exclusive ISO 8601 timestamp.
 </ParamField>
 
+<ParamField query="interval" type="string">
+  Record resolution: `raw` (every recorded change), `1h` (one record per UTC hour) or `1d` (one record per UTC day). When omitted, the resolution follows `start`.
+</ParamField>
+
 <ParamField query="currency" type="string" default="USD">
   Target currency. Accepts 200+ ISO 4217 codes.
 </ParamField>

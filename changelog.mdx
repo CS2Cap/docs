@@ -6,6 +6,18 @@ icon: "clock-rotate-left"
 
 This changelog tracks public API, documentation, and platform changes that affect integrators. You will find new endpoints, breaking changes, deprecations, and improvements here as they ship. Non-breaking internal changes and infrastructure updates are not listed.
 
+## 2026-12 — Best ask skips a lone stray listing
+
+`summary.best_ask_usd` on [`GET /v1/market/items`](/api-reference/market-analytics) and the single-item endpoint is no longer always the lowest ask. When three or more providers quote an item, a lowest ask more than 20% under the next one is skipped for that next one, so one stray listing does not set the item's price. `summary.marketcap` follows it.
+
+- `summary.best_ask_provider` and `summary.best_bid_provider` name the providers quoting `best_ask_usd` and `best_bid_usd`.
+- `summary.best_bid_usd` also leaves out a bid at or above twice `best_ask_usd`.
+- `summary.avg_spread_pct` leaves out providers whose bid is at or above their own ask, so it is no longer negative.
+- Volume figures summed across providers, on market analytics and on price candles, leave out `shadowpay`, `csgo500` and `skinland`. Their prices are still included everywhere.
+- [`GET /v1/prices/history`](/api-reference/prices#get-/prices/history-—-price-history) accepts `interval` (`raw`, `1h`, `1d`).
+
+[`GET /v1/prices`](/api-reference/prices#get-/prices-—-list-prices) is unchanged and returns every provider's own lowest ask.
+
 ## 2026-12 — Removed listings in price history
 
 Items from [`GET /v1/prices/history`](/api-reference/prices#get-/prices/history-—-price-history) include `delisted_at`: the time the provider's last listing was removed, ending that record. It is `null` when the item stayed listed until the next record, is still listed, or the removal was not recorded.

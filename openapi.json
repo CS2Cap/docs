@@ -734,6 +734,29 @@
             "description": "ISO 8601 timestamp"
           },
           {
+            "name": "interval",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "raw",
+                    "1h",
+                    "1d"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional resolution override (`raw`, `1h`, or `1d`). When omitted, resolution is selected automatically from `start`.",
+              "title": "Interval"
+            },
+            "description": "Optional resolution override (`raw`, `1h`, or `1d`). When omitted, resolution is selected automatically from `start`."
+          },
+          {
             "name": "currency",
             "in": "query",
             "required": false,
@@ -12682,7 +12705,19 @@
               }
             ],
             "title": "Best Ask Usd",
-            "description": "Lowest ask across marketplaces, in USD major units."
+            "description": "Guarded lowest ask across marketplaces in USD major units (skips a lone cheapest ask >20% below the next market when 3+ markets quote)."
+          },
+          "best_ask_provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Ask Provider",
+            "description": "Marketplace provider key quoting `best_ask_usd`."
           },
           "reference_price_usd": {
             "anyOf": [
@@ -12710,7 +12745,19 @@
               }
             ],
             "title": "Best Bid Usd",
-            "description": "Highest eligible bid in USD major units, excluding same-provider bids greater than or equal to the current ask."
+            "description": "Highest eligible bid in USD major units, excluding unreliable providers, same-provider bids >= ask, and excessive bids >= 2x global best ask."
+          },
+          "best_bid_provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Bid Provider",
+            "description": "Marketplace provider key quoting `best_bid_usd`."
           },
           "avg_spread_pct": {
             "anyOf": [
