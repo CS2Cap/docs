@@ -6,6 +6,12 @@ icon: "clock-rotate-left"
 
 This changelog tracks public API, documentation, and platform changes that affect integrators. You will find new endpoints, breaking changes, deprecations, and improvements here as they ship. Non-breaking internal changes and infrastructure updates are not listed.
 
+## 2026-12 — A year of hourly candles
+
+[`GET /v1/prices/candles`](/api-reference/prices#get-/prices/candles-—-price-candles-ohlcv) now returns `interval=1h` for up to 365 days, up from 30. Ask for it with `lookback` or `start`; without either, `1h` still returns the last 30 days. Hourly history currently starts in April 2026.
+
+This is additive. No existing fields changed.
+
 ## 2026-12 — Sales cover skins, knives, gloves, agents and pattern charms
 
 [`GET /v1/sales`](/api-reference/sales) no longer collects new sales for stickers, cases and other items whose copies are all the same. Sales recorded for them earlier are still returned.

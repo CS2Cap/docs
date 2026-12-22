@@ -604,7 +604,7 @@ Abbreviated response (ellipsis placeholders are not JSON):
 </ResponseField>
 
 <ResponseField name="q" type="integer">
-  Total number of active listings at the end of the bucket. May be `null` for older `1d` windows.
+  Total number of active listings at the end of the bucket. May be `null` for older `1d` windows and for `1h` buckets before May 2026.
 </ResponseField>
 
 <ResponseField name="providers" type="object">
@@ -616,8 +616,10 @@ Abbreviated response (ellipsis placeholders are not JSON):
 | Interval | Retention |
 | --- | --- |
 | `5m` | 7 days |
-| `1h` | 30 days |
+| `1h` | 365 days |
 | `1d` | 365 days |
+
+Without `lookback` or `start`, `1h` returns the last 30 days.
 
 <Note>
   Free and Starter accounts are limited to `interval=1d`. The `fill`, `start`, and `end` parameters are not available on those tiers; use `lookback` instead. See [Pricing & Plans](/guides/pricing-plans).

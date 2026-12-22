@@ -28,7 +28,7 @@ CS2Cap plans differ by rate limit, monthly quota, and endpoint access:
 | [`GET /bids`](/api-reference/bids#get-/bids-—-list-bids): highest buy orders _(12 providers)_ | — | ✅ | ✅ | ✅ |
 | [`POST /prices/batch`](/api-reference/prices#post-/prices/batch-—-batch-prices-lookup): multi-item price lookup | — | ✅ | ✅ | ✅ |
 | [`POST /bids/batch`](/api-reference/bids#post-/bids/batch-—-batch-bids-lookup): multi-item buy-order lookup | — | ✅ | ✅ | ✅ |
-| [`GET /prices/candles`](/api-reference/prices#get-/prices/candles-—-price-candles-ohlcv): 5m (7d), 1h (30d), 1d (365d) OHLCV | 1d only (max 30d) | 1d only (max 30d) | ✅ | ✅ |
+| [`GET /prices/candles`](/api-reference/prices#get-/prices/candles-—-price-candles-ohlcv): 5m (7d), 1h (365d), 1d (365d) OHLCV | 1d only (max 30d) | 1d only (max 30d) | ✅ | ✅ |
 | [`POST /prices`](/api-reference/prices#post-/prices-—-stream-full-prices-snapshot): full prices snapshot (NDJSON stream) | — | — | ✅ | ✅ |
 | [`POST /bids`](/api-reference/bids#post-/bids-—-stream-full-bids-snapshot): full bids snapshot (NDJSON stream) | — | — | ✅ | ✅ |
 | [`GET /prices/history`](/api-reference/prices#get-/prices/history-—-price-history): per-provider pricing & quantity changes (≤ 35 d) | — | — | ✅ | ✅ |
@@ -43,7 +43,7 @@ CS2Cap plans differ by rate limit, monthly quota, and endpoint access:
 | All [`/inventory/steam`](/api-reference/inventory): Steam inventory lookup | ✅ | ✅ | ✅ | ✅ |
 
 <Note>
-  **Free and Starter candles restriction:** Free and Starter keys are restricted to daily intervals (`interval=1d`) and up to 30 days (`lookback=30d`) worth of history when calling [`GET /prices/candles`](/api-reference/prices#get-/prices/candles-—-price-candles-ohlcv) with(for example `30d` or `30`). Pro and Quant plans unlock all capabilities, including intraday price movements and up to 1 year worth of history (at daily interval).
+  **Free and Starter candles restriction:** Free and Starter keys are restricted to daily intervals (`interval=1d`) and up to 30 days (`lookback=30d`) worth of history when calling [`GET /prices/candles`](/api-reference/prices#get-/prices/candles-—-price-candles-ohlcv) with(for example `30d` or `30`). Pro and Quant plans unlock all capabilities, including intraday price movements and up to 1 year worth of history (at hourly or daily interval).
 </Note>
 
 ## Features and add-ons
