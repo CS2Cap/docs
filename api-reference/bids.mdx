@@ -199,6 +199,10 @@ Abbreviated response (ellipsis placeholders are not JSON):
   If the item exists in the catalog but none of the selected providers currently has a buy order, the endpoint returns `200` with `items: []`.
 </Note>
 
+<Note>
+  CSFloat bids for a Doppler phase are checked about once an hour. They include orders that accept any phase, so the same order can appear under several phases. `num_bids` covers the 25 highest bid prices.
+</Note>
+
 ### Conditional bids
 
 Buy orders that only accept items with a certain float, fade or pattern. Only those paying more than `highest_bid` are listed. Available for `buff163`, `csfloat`, `dmarket` and `whitemarket`.
@@ -215,8 +219,8 @@ Buy orders that only accept items with a certain float, fade or pattern. Only th
 
 - Fields that don't apply are omitted (`null` in `POST /bids/batch`).
 - On BUFF, an order for 0.15–0.16 counts under 0.15–0.18, so a 0.17 may not qualify.
-- On DMarket and CSFloat, only items with a highest bid of $5 or more are checked: about once an hour on DMarket, every few hours on CSFloat.
-- CSFloat Dopplers and souvenirs are not checked.
+- On DMarket and CSFloat, only items with a highest bid of $5 or more are checked: about once an hour on DMarket, every 9 hours or so on CSFloat.
+- On CSFloat, Dopplers are checked per phase, so the row with `phase: null` has none. Souvenirs are not checked.
 - The same order can count in several entries. Don't add up `num_bids`.
 - A range is skipped if a broader one pays the same or more.
 

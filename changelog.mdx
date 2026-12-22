@@ -10,6 +10,12 @@ This changelog tracks public API, documentation, and platform changes that affec
 
 [`GET /v1/sales`](/api-reference/sales) no longer collects new sales for stickers, cases and other items whose copies are all the same. Sales recorded for them earlier are still returned.
 
+## 2026-12 — CSFloat bids for Doppler phases
+
+[`/v1/bids`](/api-reference/bids) now returns `csfloat` bids for each Doppler and Gamma Doppler phase. Before, CSFloat only had one bid per Doppler, with no phase. That row is still returned.
+
+This is additive. No existing fields changed.
+
 ## 2026-12 — Conditional bids
 
 [`/v1/bids`](/api-reference/bids#conditional-bids) now returns `conditional_bids`: buy orders that only accept items with a certain float, fade or pattern. Only those paying more than `highest_bid` are listed. Available for `buff163`, `csfloat`, `dmarket` and `whitemarket`.
