@@ -34,6 +34,7 @@ Fields marked **✅** are included in that endpoint's response. Fields marked **
 | `price` | ❌ | ❌ | ✅ |
 | `quantity` | ✅ | ❌ | ❌ |
 | `num_bids` | ❌ | ✅ | ❌ |
+| `conditional_bids` | ❌ | ✅ | ❌ |
 | `link` | ✅ | ❌ | ❌ |
 | `url` | ✅ (paid) | ❌ | ❌ |
 
@@ -86,6 +87,7 @@ All price fields are returned in minor units of the response currency. See the n
 | --- | --- | --- |
 | `quantity` | integer | Number of units in the listing. Returned by [`/prices`](/api-reference/prices). |
 | `num_bids` | integer | Number of active buy orders at the reported `highest_bid` price level. Returned by [`/bids`](/api-reference/bids). |
+| `conditional_bids` | array | Buy orders that only accept items with a certain float, fade or pattern. See [Conditional bids](/api-reference/bids#conditional-bids). |
 | `date` | datetime | ISO 8601 UTC timestamp for when the sale happened on the provider marketplace. Returned by [`/sales`](/api-reference/sales). |
 | `currency` | string | ISO 4217 currency code used by the values in the record, for example `USD` (see [`GET /fx`](/api-reference/catalog#get-/fx-—-fx-rates)). |
 

@@ -317,6 +317,10 @@ console.log(response);
 </Note>
 
 <Note>
+  New sales are collected for skins, knives, gloves, agents and pattern charms. Stickers, cases and other items whose copies are all the same are not collected; sales recorded for them earlier are still returned.
+</Note>
+
+<Note>
   Results are [cursor-paginated](/reference/field-reference#pagination) over sale time. Follow `pagination.next_cursor` to page forward; `pagination.total` is always `-1` (no total count is computed). The final page returns `has_next: false` and `next_cursor: null`.
 </Note>
 

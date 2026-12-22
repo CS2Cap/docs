@@ -6,6 +6,18 @@ icon: "clock-rotate-left"
 
 This changelog tracks public API, documentation, and platform changes that affect integrators. You will find new endpoints, breaking changes, deprecations, and improvements here as they ship. Non-breaking internal changes and infrastructure updates are not listed.
 
+## 2026-12 — Sales cover skins, knives, gloves, agents and pattern charms
+
+[`GET /v1/sales`](/api-reference/sales) no longer collects new sales for stickers, cases and other items whose copies are all the same. Sales recorded for them earlier are still returned.
+
+## 2026-12 — Conditional bids
+
+[`/v1/bids`](/api-reference/bids#conditional-bids) now returns `conditional_bids`: buy orders that only accept items with a certain float, fade or pattern. Only those paying more than `highest_bid` are listed. Available for `buff163`, `csfloat`, `dmarket` and `whitemarket`.
+
+Fixed: DMarket `highest_bid` for Doppler phases could come from an order limited to certain floats or patterns.
+
+This is additive. No existing fields changed.
+
 ## 2026-12 — Best ask skips a lone stray listing
 
 `summary.best_ask_usd` on [`GET /v1/market/items`](/api-reference/market-analytics) and the single-item endpoint is no longer always the lowest ask. When three or more providers quote an item, a lowest ask more than 20% under the next one is skipped for that next one if its provider has fewer listings than a provider at that next price, so one stray listing does not set the item's price. `summary.marketcap` follows it.

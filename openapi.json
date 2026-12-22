@@ -1628,7 +1628,7 @@
           "Bids"
         ],
         "summary": "List Bids",
-        "description": "Return current highest bids from providers that support buy orders.\n\nFilters:\n- `item_id` or `market_hash_name`\n- optional `phase`\n- `providers` limited to buy-order-capable provider keys\n- `currency`, `limit`, and `offset`\n- `exclude_stale` to leave out buy orders missing from the provider's most recent scan\n\nBehavior:\n- requesting a provider that does not support buy orders returns `400`\n- providers whose data is temporarily unavailable are left out and listed in `meta.unavailable_providers`; `503` only when none are available\n\nResponse:\n- `meta` with filters, providers queried, and unavailable providers\n- flattened per-provider bid rows\n- each row carries `stale`\n- offset pagination metadata",
+        "description": "Return current highest bids from providers that support buy orders.\n\nFilters:\n- `item_id` or `market_hash_name`\n- optional `phase`\n- `providers` limited to buy-order-capable provider keys\n- `currency`, `limit`, and `offset`\n- `exclude_stale` to leave out buy orders missing from the provider's most recent scan\n\nBehavior:\n- requesting a provider that does not support buy orders returns `400`\n- providers whose data is temporarily unavailable are left out and listed in `meta.unavailable_providers`; `503` only when none are available\n\nResponse:\n- `meta` with filters, providers queried, and unavailable providers\n- flattened per-provider bid rows\n- each row carries `stale`\n- `conditional_bids`: buy orders that only accept items with a certain float, fade or pattern\n- offset pagination metadata",
         "operationId": "listBids",
         "security": [
           {
@@ -1804,6 +1804,15 @@
                       "phase": "Phase 1",
                       "highest_bid": 2480,
                       "num_bids": 12,
+                      "conditional_bids": [
+                        {
+                          "min_float": 0.0,
+                          "max_float": 0.01,
+                          "highest_bid": 2610,
+                          "num_bids": 14,
+                          "timestamp": "2025-12-20T11:02:15.123456+00:00"
+                        }
+                      ],
                       "timestamp": "2025-12-20T11:02:15.123456+00:00",
                       "last_updated": "2025-12-20T11:07:15.123456+00:00",
                       "stale": false
@@ -2087,7 +2096,7 @@
                 "schema": {
                   "type": "string"
                 },
-                "example": "{\"provider\":\"buff163\",\"item_id\":120,\"market_hash_name\":\"AK-47 | Redline (Field-Tested)\",\"phase\":null,\"highest_bid\":2450,\"num_bids\":5,\"timestamp\":\"2026-03-18T12:00:00Z\",\"last_updated\":\"2026-03-18T12:01:00Z\",\"stale\":false}\n"
+                "example": "{\"provider\":\"buff163\",\"item_id\":120,\"market_hash_name\":\"AK-47 | Redline (Field-Tested)\",\"phase\":null,\"highest_bid\":2450,\"num_bids\":5,\"conditional_bids\":[],\"timestamp\":\"2026-03-18T12:00:00Z\",\"last_updated\":\"2026-03-18T12:01:00Z\",\"stale\":false}\n"
               }
             }
           },
@@ -3224,7 +3233,7 @@
           "Sales"
         ],
         "summary": "List Recent Sales",
-        "description": "Return recent sales across providers with recent-sales support, newest first.\n\nWith no filters, returns the global recent-sales feed ordered by sale time (most recent first). Optional filters narrow the results:\n- `item_id` — restrict to one catalog item (its canonical market_hash_name and phase are used)\n- `market_hash_name` (+ optional `phase`) — restrict to one item by name\n- `min_float` / `max_float` — restrict to a float-value range\n- `paint_seed` — restrict to an exact paint seed\n- `stickers` — restrict to sales containing every requested sticker name\n- `charms` — restrict to sales containing one requested charm name\n- `providers` — restrict to specific sales-capable provider keys\n- `currency` — convert values to the target currency\n\nPagination:\n- `limit` sets the page size (max 100 for Pro, 1000 for Quant)\n- pass `cursor` from the previous response's `pagination.next_cursor` to page through results; `pagination.total` is always `-1` (no total count is computed)\n\nBehavior:\n- recent-sales data refreshes roughly once every 24 hours, so results may be up to a day old\n\nResponse:\n- request metadata, providers queried, and a cursor pagination footer\n- sales records with sticker, charm, and inspect metadata when available",
+        "description": "Return recent sales across providers with recent-sales support, newest first.\n\nWith no filters, returns the global recent-sales feed ordered by sale time (most recent first). Optional filters narrow the results:\n- `item_id` — restrict to one catalog item (its canonical market_hash_name and phase are used)\n- `market_hash_name` (+ optional `phase`) — restrict to one item by name\n- `min_float` / `max_float` — restrict to a float-value range\n- `paint_seed` — restrict to an exact paint seed\n- `stickers` — restrict to sales containing every requested sticker name\n- `charms` — restrict to sales containing one requested charm name\n- `providers` — restrict to specific sales-capable provider keys\n- `currency` — convert values to the target currency\n\nPagination:\n- `limit` sets the page size (max 100 for Pro, 1000 for Quant)\n- pass `cursor` from the previous response's `pagination.next_cursor` to page through results; `pagination.total` is always `-1` (no total count is computed)\n\nBehavior:\n- recent-sales data refreshes roughly once every 24 hours, so results may be up to a day old\n- new sales are collected for skins, knives, gloves, agents and pattern charms; not for stickers, cases and other items whose copies are all the same\n\nResponse:\n- request metadata, providers queried, and a cursor pagination footer\n- sales records with sticker, charm, and inspect metadata when available",
         "operationId": "listRecentSales",
         "security": [
           {
@@ -9882,6 +9891,21 @@
             "title": "Num Bids",
             "description": "Number of active buy orders."
           },
+          "conditional_bids": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ConditionalBid"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conditional Bids",
+            "description": "Buy orders that only accept items with a certain float, fade or pattern. Only those paying more than `highest_bid` are listed. Empty if there are none, `null` if not available."
+          },
           "timestamp": {
             "anyOf": [
               {
@@ -10512,6 +10536,21 @@
             "title": "Num Bids",
             "description": "Number of active buy orders."
           },
+          "conditional_bids": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ConditionalBid"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conditional Bids",
+            "description": "Buy orders that only accept items with a certain float, fade or pattern. Only those paying more than `highest_bid` are listed. Empty if there are none, `null` if not available."
+          },
           "timestamp": {
             "anyOf": [
               {
@@ -10601,6 +10640,129 @@
         ],
         "title": "CharmInfo",
         "description": "Charm/keychain information."
+      },
+      "ConditionalBid": {
+        "properties": {
+          "min_float": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Float",
+            "description": "Minimum float."
+          },
+          "max_float": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Float",
+            "description": "Maximum float."
+          },
+          "min_fade": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Fade",
+            "description": "Minimum fade percentage."
+          },
+          "max_fade": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Fade",
+            "description": "Maximum fade percentage."
+          },
+          "pattern_tier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pattern Tier",
+            "description": "Pattern tier, e.g. `T1`."
+          },
+          "paint_seeds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paint Seeds",
+            "description": "Accepted pattern seeds."
+          },
+          "highest_bid": {
+            "type": "integer",
+            "title": "Highest Bid",
+            "description": "Money amount in minor units of the response currency (for example USD cents when currency=USD). Divide by 100 for display."
+          },
+          "highest_bid_decimal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "example": "1.23"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Highest Bid Decimal",
+            "description": "Price as a decimal string in the response currency, with precision that scales to magnitude: two decimal places at or above 1.0, eight below it. Use this field for currencies where the integer minor-units field would round to 0 (notably cryptocurrencies such as BTC, for example \"0.00041600\")."
+          },
+          "num_bids": {
+            "type": "integer",
+            "title": "Num Bids",
+            "description": "Number of active buy orders."
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp",
+            "description": "When the bid was last seen (UTC)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "highest_bid",
+          "num_bids"
+        ],
+        "title": "ConditionalBid",
+        "description": "A buy order that only accepts items with a certain float, fade or pattern."
       },
       "ErrorResponse": {
         "properties": {

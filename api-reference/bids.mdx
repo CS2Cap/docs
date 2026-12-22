@@ -106,6 +106,16 @@ Abbreviated response (ellipsis placeholders are not JSON):
       "provider": "buff163",
       "highest_bid": 3001,
       "num_bids": 232,
+      "conditional_bids": [
+        {
+          "min_float": 0.15,
+          "max_float": 0.18,
+          "highest_bid": 3460,
+          "highest_bid_decimal": "34.60",
+          "num_bids": 41,
+          "timestamp": "2026-03-21T05:22:39.570895Z"
+        }
+      ],
       "timestamp": "2026-03-21T05:22:39.570895Z",
       "last_updated": "2026-03-21T05:22:43.400024Z",
       "stale": false
@@ -117,6 +127,7 @@ Abbreviated response (ellipsis placeholders are not JSON):
       "provider": "steam",
       "highest_bid": 3923,
       "num_bids": 57053,
+      "conditional_bids": null,
       "timestamp": "2026-03-21T05:00:30.858070Z",
       "last_updated": "2026-03-21T05:00:34.493615Z",
       "stale": false
@@ -128,6 +139,7 @@ Abbreviated response (ellipsis placeholders are not JSON):
       "provider": "dmarket",
       "highest_bid": 3081,
       "num_bids": 310,
+      "conditional_bids": null,
       "timestamp": "2026-03-21T05:22:07.475923Z",
       "last_updated": "2026-03-21T05:22:10.170889Z",
       "stale": false
@@ -167,6 +179,10 @@ Abbreviated response (ellipsis placeholders are not JSON):
   Total number of active buy orders at this provider for the item.
 </ResponseField>
 
+<ResponseField name="conditional_bids" type="object[]">
+  Buy orders that only accept items with a certain float, fade or pattern. Only those paying more than `highest_bid` are listed. `[]` if there are none, `null` if not available. See [Conditional bids](#conditional-bids).
+</ResponseField>
+
 <ResponseField name="timestamp" type="string">
   When the bid or quantity last changed.
 </ResponseField>
@@ -182,6 +198,27 @@ Abbreviated response (ellipsis placeholders are not JSON):
 <Note>
   If the item exists in the catalog but none of the selected providers currently has a buy order, the endpoint returns `200` with `items: []`.
 </Note>
+
+### Conditional bids
+
+Buy orders that only accept items with a certain float, fade or pattern. Only those paying more than `highest_bid` are listed. Available for `buff163`, `csfloat`, `dmarket` and `whitemarket`.
+
+| Field | Description |
+| --- | --- |
+| `min_float`, `max_float` | Float range |
+| `min_fade`, `max_fade` | Fade percentage range |
+| `pattern_tier` | Pattern tier, e.g. `T1` (BUFF) |
+| `paint_seeds` | Accepted pattern seeds (CSFloat, DMarket) |
+| `highest_bid`, `highest_bid_decimal` | Highest bid under those conditions |
+| `num_bids` | Number of buy orders |
+| `timestamp` | When the bid was last seen |
+
+- Fields that don't apply are omitted (`null` in `POST /bids/batch`).
+- On BUFF, an order for 0.15–0.16 counts under 0.15–0.18, so a 0.17 may not qualify.
+- On DMarket and CSFloat, only items with a highest bid of $5 or more are checked: about once an hour on DMarket, every few hours on CSFloat.
+- CSFloat Dopplers and souvenirs are not checked.
+- The same order can count in several entries. Don't add up `num_bids`.
+- A range is skipped if a broader one pays the same or more.
 
 ---
 
@@ -246,9 +283,9 @@ console.log(response);
 ### Response example
 
 ```ndjson
-{"provider":"buff163","item_id":12632,"market_hash_name":"AK-47 | Redline (Field-Tested)","phase":null,"highest_bid":3001,"num_bids":232,"timestamp":"2026-03-21T05:22:39.570895Z","last_updated":"2026-03-21T05:22:43.400024Z","stale":false}
-{"provider":"csfloat","item_id":12632,"market_hash_name":"AK-47 | Redline (Field-Tested)","phase":null,"highest_bid":2946,"num_bids":2,"timestamp":"2026-03-21T04:59:16.565601Z","last_updated":"2026-03-21T05:03:40.837477Z","stale":false}
-{"provider":"steam","item_id":2,"market_hash_name":"'Blueberries' Buckshot | NSWC SEAL","phase":null,"highest_bid":289,"num_bids":4820,"timestamp":"2026-03-22T01:41:00.000000Z","last_updated":"2026-03-22T01:41:36.221322Z","stale":false}
+{"provider":"buff163","item_id":12632,"market_hash_name":"AK-47 | Redline (Field-Tested)","phase":null,"highest_bid":3001,"num_bids":232,"conditional_bids":[],"timestamp":"2026-03-21T05:22:39.570895Z","last_updated":"2026-03-21T05:22:43.400024Z","stale":false}
+{"provider":"csfloat","item_id":12632,"market_hash_name":"AK-47 | Redline (Field-Tested)","phase":null,"highest_bid":2946,"num_bids":2,"conditional_bids":null,"timestamp":"2026-03-21T04:59:16.565601Z","last_updated":"2026-03-21T05:03:40.837477Z","stale":false}
+{"provider":"steam","item_id":2,"market_hash_name":"'Blueberries' Buckshot | NSWC SEAL","phase":null,"highest_bid":289,"num_bids":4820,"conditional_bids":null,"timestamp":"2026-03-22T01:41:00.000000Z","last_updated":"2026-03-22T01:41:36.221322Z","stale":false}
 ```
 
 ---
@@ -362,6 +399,7 @@ Abbreviated response (ellipsis placeholders are not JSON):
           "provider": "buff163",
           "highest_bid": 3001,
           "num_bids": 232,
+          "conditional_bids": [],
           "timestamp": "2026-03-21T05:22:39Z",
           "last_updated": "2026-03-21T05:22:43Z",
           "stale": false
@@ -370,6 +408,7 @@ Abbreviated response (ellipsis placeholders are not JSON):
           "provider": "steam",
           "highest_bid": 3923,
           "num_bids": 57053,
+          "conditional_bids": null,
           "timestamp": "2026-03-21T05:00:30Z",
           "last_updated": "2026-03-21T05:00:34Z",
           "stale": false
@@ -385,6 +424,7 @@ Abbreviated response (ellipsis placeholders are not JSON):
           "provider": "buff163",
           "highest_bid": 224,
           "num_bids": 1,
+          "conditional_bids": [],
           "timestamp": "2026-03-21T05:27:20Z",
           "last_updated": "2026-03-21T05:27:22Z",
           "stale": false
@@ -427,6 +467,9 @@ Abbreviated response (ellipsis placeholders are not JSON):
         </ResponseField>
         <ResponseField name="num_bids" type="integer">
           Total number of active buy orders at this provider.
+        </ResponseField>
+        <ResponseField name="conditional_bids" type="object[]">
+          Buy orders that only accept items with a certain float, fade or pattern. See [Conditional bids](#conditional-bids).
         </ResponseField>
         <ResponseField name="timestamp" type="string">
           When the bid was observed.
