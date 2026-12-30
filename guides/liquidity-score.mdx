@@ -43,11 +43,11 @@ Only [listings](/api-reference/prices) priced within 10% of the cheapest current
 
 The first few listings matter the most. As the number grows, each extra listing adds less. This part reaches its maximum at 500 competitive listings.
 
-Listings older than six hours are ignored.
+Listings and buy orders of a marketplace we could not check for six hours are ignored.
 
 <div className="liquidity-visual">
   <p className="liquidity-visual-title">Only competitive inventory counts</p>
-  <p className="liquidity-visual-note">Fresh listings close to the cheapest current price provide useful evidence. Old or overpriced listings do not.</p>
+  <p className="liquidity-visual-note">Current listings close to the cheapest price provide useful evidence. Overpriced listings do not.</p>
   <img src="/images/liquidity-depth.svg" alt="Chart showing how listings near the market price earn up to fifteen points" className="liq-img" />
 </div>
 
@@ -160,7 +160,7 @@ The score describes how easily an item trades today. It does not guarantee a sal
 
 Missing information receives zero points for the affected part. The other parts are not increased to hide the missing data.
 
-- Marketplace listings and buy orders older than six hours are ignored.
+- Listings and buy orders of a marketplace we could not check for six hours are ignored.
 - Steam sales counts older than two hours are ignored.
 - A missing sales source is different from a checked source reporting zero sales.
 
