@@ -886,7 +886,7 @@ Provide either `item_id` or `market_hash_name`. With no time parameters the resp
 </ParamField>
 
 <ParamField query="currency" type="string" default="USD">
-  Target currency for returned prices (ISO 4217; see [`GET /fx`](/api-reference/catalog#get-/fx-—-fx-rates)).
+  Target currency for returned prices (ISO 4217; see [`GET /fx`](/api-reference/catalog#get-/fx-—-fx-rates)). Past prices use the exchange rate of their own day.
 </ParamField>
 
 <ParamField query="include_defunct" type="boolean" default="false">

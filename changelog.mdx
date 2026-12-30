@@ -6,6 +6,15 @@ icon: "clock-rotate-left"
 
 This changelog tracks public API, documentation, and platform changes that affect integrators. You will find new endpoints, breaking changes, deprecations, and improvements here as they ship. Non-breaking internal changes and infrastructure updates are not listed.
 
+## 2026-12 — Past prices use the exchange rate of their day
+
+Fixed: prices, bids and sales from the past were converted between currencies at the current exchange rate. They now use the rate of the day they are from, and no longer change when the exchange rate does.
+
+- In US dollars, this changes marketplaces that price in yuan or euros. Sales on `buff163`, `youpin` and `c5` from 2024 and 2025 are now up to 9% lower. Prices on `skinbaron` from spring 2026 are up to 11% higher.
+- In any other `currency`, it changes past values of all marketplaces.
+
+It applies to price and bid history, candles, the history chart, sales, and the value history of portfolios. Current prices are not affected, and no fields changed.
+
 ## 2026-12 — Four new marketplaces
 
 `csboard`, `tracklygg`, `ntskins` and `skinsell` are new [provider keys](/reference/providers). They have live prices, with Doppler and Gamma Doppler phases, but no bids or sales.

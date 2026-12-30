@@ -762,11 +762,11 @@
             "required": false,
             "schema": {
               "type": "string",
-              "description": "Target currency. Any ISO 4217 code supported by `/v1/fx` (see `/v1/fx` for the full list). Invalid codes return a 422 validation error.",
+              "description": "Target currency. Any ISO 4217 code supported by `/v1/fx` (see `/v1/fx` for the full list). Invalid codes return a 422 validation error. Past prices use the exchange rate of their own day.",
               "default": "USD",
               "title": "Currency"
             },
-            "description": "Target currency. Any ISO 4217 code supported by `/v1/fx` (see `/v1/fx` for the full list). Invalid codes return a 422 validation error."
+            "description": "Target currency. Any ISO 4217 code supported by `/v1/fx` (see `/v1/fx` for the full list). Invalid codes return a 422 validation error. Past prices use the exchange rate of their own day."
           },
           {
             "name": "limit",
@@ -1184,11 +1184,11 @@
             "required": false,
             "schema": {
               "type": "string",
-              "description": "Target currency. Any ISO 4217 code supported by `/v1/fx` (see `/v1/fx` for the full list). Invalid codes return a 422 validation error.",
+              "description": "Target currency. Any ISO 4217 code supported by `/v1/fx` (see `/v1/fx` for the full list). Invalid codes return a 422 validation error. Past prices use the exchange rate of their own day.",
               "default": "USD",
               "title": "Currency"
             },
-            "description": "Target currency. Any ISO 4217 code supported by `/v1/fx` (see `/v1/fx` for the full list). Invalid codes return a 422 validation error."
+            "description": "Target currency. Any ISO 4217 code supported by `/v1/fx` (see `/v1/fx` for the full list). Invalid codes return a 422 validation error. Past prices use the exchange rate of their own day."
           }
         ],
         "responses": {
@@ -2383,11 +2383,11 @@
             "required": false,
             "schema": {
               "type": "string",
-              "description": "Target currency. Any ISO 4217 code supported by `/v1/fx` (see `/v1/fx` for the full list). Invalid codes return a 422 validation error.",
+              "description": "Target currency. Any ISO 4217 code supported by `/v1/fx` (see `/v1/fx` for the full list). Invalid codes return a 422 validation error. Past bids use the exchange rate of their own day.",
               "default": "USD",
               "title": "Currency"
             },
-            "description": "Target currency. Any ISO 4217 code supported by `/v1/fx` (see `/v1/fx` for the full list). Invalid codes return a 422 validation error."
+            "description": "Target currency. Any ISO 4217 code supported by `/v1/fx` (see `/v1/fx` for the full list). Invalid codes return a 422 validation error. Past bids use the exchange rate of their own day."
           },
           {
             "name": "limit",
@@ -3421,11 +3421,11 @@
             "required": false,
             "schema": {
               "type": "string",
-              "description": "Target currency. Any ISO 4217 code supported by `/v1/fx` (see `/v1/fx` for the full list). Invalid codes return a 422 validation error.",
+              "description": "Target currency. Any ISO 4217 code supported by `/v1/fx` (see `/v1/fx` for the full list). Invalid codes return a 422 validation error. Each sale uses the exchange rate of the day it was made.",
               "default": "USD",
               "title": "Currency"
             },
-            "description": "Target currency. Any ISO 4217 code supported by `/v1/fx` (see `/v1/fx` for the full list). Invalid codes return a 422 validation error."
+            "description": "Target currency. Any ISO 4217 code supported by `/v1/fx` (see `/v1/fx` for the full list). Invalid codes return a 422 validation error. Each sale uses the exchange rate of the day it was made."
           },
           {
             "name": "limit",
@@ -6410,11 +6410,11 @@
             "required": false,
             "schema": {
               "type": "string",
-              "description": "Target currency for returned prices. Default: USD.",
+              "description": "Target currency for returned prices. Default: USD. Past prices use the exchange rate of their own day.",
               "default": "USD",
               "title": "Currency"
             },
-            "description": "Target currency for returned prices. Default: USD."
+            "description": "Target currency for returned prices. Default: USD. Past prices use the exchange rate of their own day."
           },
           {
             "name": "include_defunct",
@@ -8817,10 +8817,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Target currency code. Defaults to the portfolio's base currency.",
+              "description": "Target currency code. Defaults to the portfolio's base currency. Past prices use the exchange rate of their own day.",
               "title": "Currency"
             },
-            "description": "Target currency code. Defaults to the portfolio's base currency."
+            "description": "Target currency code. Defaults to the portfolio's base currency. Past prices use the exchange rate of their own day."
           },
           {
             "name": "providers",

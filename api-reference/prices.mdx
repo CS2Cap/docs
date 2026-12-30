@@ -536,7 +536,7 @@ console.log(response);
 </ParamField>
 
 <ParamField query="currency" type="string" default="USD">
-  Target currency. Use [`GET /fx`](/api-reference/catalog#get-/fx-—-fx-rates) for the currently supported currency codes. Unsupported codes return `422`; temporary FX-rate unavailability returns `503`.
+  Target currency. Use [`GET /fx`](/api-reference/catalog#get-/fx-—-fx-rates) for the currently supported currency codes. Unsupported codes return `422`; temporary FX-rate unavailability returns `503`. Past prices use the exchange rate of their own day.
 </ParamField>
 
 ### Response example
@@ -709,7 +709,7 @@ console.log(response);
 </ParamField>
 
 <ParamField query="currency" type="string" default="USD">
-  Target currency. Accepts 200+ ISO 4217 codes.
+  Target currency. Accepts 200+ ISO 4217 codes. Past prices use the exchange rate of their own day.
 </ParamField>
 
 <ParamField query="limit" type="integer">
